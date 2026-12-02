@@ -3,49 +3,53 @@
  * --------------------------------------
  * Handles:
  * - Header scroll transparency & shadow
- * - Mobile menu & dropdown toggles
- * - Logo tagline interactive toggle
  * - Hero carousel with preloading support
- * - Animation intersection observers
  * - Animated stat counters
+ * - Solution routing, contact form and globe rendering
+ * Shared navigation lives in navigation.js; shared reveals live in motion.js.
  */
 
+const FOSEM_ASSET_VERSION = '41.0';
+const FOSEM_HOME_TITLE = document.title;
+const fosemScrollBehavior = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+const versionLocalAsset = (url) => {
+  if (typeof url !== 'string' || !/^(?:\.\/)?assets\//.test(url)) return url;
+  return `${url}${url.includes('?') ? '&' : '?'}v=${FOSEM_ASSET_VERSION}`;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
+  const contactSeal = document.querySelector('.parallax-seal');
+  if (contactSeal) {
+    contactSeal.addEventListener('click', () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      contactSeal.classList.remove('is-clicked');
+      void contactSeal.offsetWidth;
+      contactSeal.classList.add('is-clicked');
+    });
+    contactSeal.addEventListener('animationend', (event) => {
+      if (event.animationName === 'fosem-seal-click-pop') {
+        contactSeal.classList.remove('is-clicked');
+      }
+    });
+  }
+
   /* --- Header --- */
   const header = document.getElementById('site-header');
-  const logoContainer = document.getElementById('logo-container');
-  const logoTagline = document.getElementById('logo-tagline');
   if (!window.fosemApp) window.fosemApp = {};
 
   // Scroll transparency & shadow
+  let headerScrollFrame = 0;
+  let headerIsScrolled = header?.classList.contains('scrolled');
+  const syncHeader = () => {
+    headerScrollFrame = 0;
+    const scrolled = window.scrollY > 20;
+    if (scrolled === headerIsScrolled) return;
+    header?.classList.toggle('scrolled', scrolled);
+    headerIsScrolled = scrolled;
+  };
   window.addEventListener('scroll', () => {
-    header?.classList.toggle('scrolled', window.scrollY > 20);
+    if (!headerScrollFrame) headerScrollFrame = requestAnimationFrame(syncHeader);
   }, { passive: true });
-
-  // Logo tagline toggle & goHome
-  if (logoContainer) {
-    logoContainer.removeAttribute('onclick');
-    logoContainer.removeAttribute('style');
-    logoContainer.setAttribute('role', 'link');
-    logoContainer.setAttribute('tabindex', '0');
-    logoContainer.setAttribute('aria-label', 'Fosem Controls home');
-    const activateLogo = (event) => {
-      event.preventDefault();
-      const homeView = document.getElementById('home-view');
-      const solView = document.getElementById('solutions-view');
-      if (homeView && solView) {
-        if (!solView.classList.contains('view-hidden')) window.fosemApp.goHome();
-        else window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        window.location.href = 'index.html';
-      }
-    };
-    logoContainer.addEventListener('click', activateLogo);
-    logoContainer.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') activateLogo(event);
-    });
-    logoTagline?.setAttribute('aria-hidden', 'true');
-  }
 
   /* --- Hero Carousel --- */
   const track = document.getElementById('carousel-track');
@@ -58,33 +62,84 @@ document.addEventListener('DOMContentLoaded', () => {
   let carouselInterval = null;
   let carouselPreloadTimer = null;
   let carouselIsVisible = true;
+  let carouselRequestId = 0;
+  let carouselTransitionTimer = null;
   const totalSlides = slides.length;
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function hydrateSlide(index) {
-    if (!totalSlides) return;
+  function hydrateSlide(index, priority = 'auto') {
+    if (!totalSlides) return null;
     const normalizedIndex = (index + totalSlides) % totalSlides;
-    const image = slides[normalizedIndex]?.querySelector('img[data-src]');
-    if (!image) return;
-    if (image.dataset.srcset) image.srcset = image.dataset.srcset;
-    image.src = image.dataset.src;
-    image.removeAttribute('data-src');
-    image.removeAttribute('data-srcset');
+    const image = slides[normalizedIndex]?.querySelector('img');
+    if (!image) return null;
+    image.fetchPriority = priority;
+    if (image.dataset.src) {
+      if (image.dataset.srcset) image.srcset = image.dataset.srcset;
+      image.src = image.dataset.src;
+      image.removeAttribute('data-src');
+      image.removeAttribute('data-srcset');
+    }
+    return image;
   }
 
-  function updateCarousel(index) {
-    // Wrap around
+  function waitForImage(image) {
+    if (!image) return Promise.resolve(false);
+    if (image.complete && image.naturalWidth > 0) return Promise.resolve(true);
+
+    return new Promise(resolve => {
+      let settled = false;
+      const finish = (ready) => {
+        if (settled) return;
+        settled = true;
+        image.removeEventListener('load', onLoad);
+        image.removeEventListener('error', onError);
+        resolve(ready);
+      };
+      const onLoad = () => finish(image.naturalWidth > 0);
+      const onError = () => finish(false);
+      image.addEventListener('load', onLoad, { once: true });
+      image.addEventListener('error', onError, { once: true });
+      const decodePromise = image.decode?.();
+      decodePromise?.then(() => finish(image.naturalWidth > 0)).catch(() => {});
+    });
+  }
+
+  async function updateCarousel(index) {
+    if (!totalSlides) return false;
     if (index < 0) index = totalSlides - 1;
     if (index >= totalSlides) index = 0;
 
-    hydrateSlide(index);
-    
-    currentSlideIndex = index;
-
-    // Move track (using transform for performance)
-    if (track) {
-      track.style.transform = `translateX(-${currentSlideIndex * 100}vw)`;
+    const requestId = ++carouselRequestId;
+    const image = hydrateSlide(index, 'high');
+    if (index !== currentSlideIndex) {
+      const ready = await waitForImage(image);
+      if (!ready || requestId !== carouselRequestId) return false;
     }
+
+    const previousIndex = currentSlideIndex;
+    const isChanging = index !== previousIndex;
+    const outgoingSlide = isChanging ? slides[previousIndex] : null;
+    const incomingSlide = isChanging ? slides[index] : null;
+
+    if (isChanging) {
+      if (carouselTransitionTimer) clearTimeout(carouselTransitionTimer);
+      slides.forEach(slide => {
+        slide.classList.remove('is-leaving');
+        slide.style.removeProperty('--carousel-enter-x');
+        slide.style.removeProperty('--carousel-exit-x');
+      });
+
+      const forwardDistance = (index - previousIndex + totalSlides) % totalSlides;
+      const isForward = forwardDistance <= totalSlides / 2;
+      incomingSlide.style.setProperty('--carousel-enter-x', isForward ? '28px' : '-28px');
+      outgoingSlide.style.setProperty('--carousel-exit-x', isForward ? '-28px' : '28px');
+      outgoingSlide.classList.add('is-leaving');
+      // Resolve the incoming slide's hidden start position before revealing it,
+      // so its directional offset animates instead of being skipped.
+      void incomingSlide.offsetWidth;
+    }
+
+    currentSlideIndex = index;
 
     // Update active states
     slides.forEach((slide, i) => {
@@ -99,17 +154,34 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isActive) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
     });
+
+    if (isChanging) {
+      carouselTransitionTimer = window.setTimeout(() => {
+        outgoingSlide.classList.remove('is-leaving');
+        outgoingSlide.style.removeProperty('--carousel-exit-x');
+        incomingSlide.style.removeProperty('--carousel-enter-x');
+        carouselTransitionTimer = null;
+      }, 1990);
+    }
+
+    return true;
+  }
+
+  async function selectCarouselSlide(index) {
+    stopAuto();
+    const didCommit = await updateCarousel(index);
+    if (didCommit) startAuto();
   }
 
   function startAuto() {
     stopAuto();
     if (totalSlides <= 1 || reducedMotionQuery.matches || document.hidden || !carouselIsVisible) return;
     const nextIndex = (currentSlideIndex + 1) % totalSlides;
-    carouselPreloadTimer = window.setTimeout(() => hydrateSlide(nextIndex), 5000);
-    carouselInterval = window.setTimeout(() => {
-      updateCarousel(nextIndex);
-      startAuto();
-    }, 8000);
+    carouselPreloadTimer = window.setTimeout(() => hydrateSlide(nextIndex, 'low'), 2500);
+    carouselInterval = window.setTimeout(async () => {
+      const didCommit = await updateCarousel(nextIndex);
+      if (didCommit) startAuto();
+    }, 4500);
   }
 
   function stopAuto() {
@@ -121,25 +193,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
-      updateCarousel(currentSlideIndex + 1);
-      startAuto();
+      void selectCarouselSlide(currentSlideIndex + 1);
     });
   }
 
   if (prevBtn) {
     prevBtn.addEventListener('click', () => {
-      updateCarousel(currentSlideIndex - 1);
-      startAuto();
+      void selectCarouselSlide(currentSlideIndex - 1);
     });
   }
 
   dots.forEach((dot, i) => {
     dot.addEventListener('click', () => {
-      updateCarousel(i);
-      startAuto();
+      void selectCarouselSlide(i);
     });
-    dot.addEventListener('pointerenter', () => hydrateSlide(i), { passive: true });
-    dot.addEventListener('focus', () => hydrateSlide(i));
+    dot.addEventListener('pointerenter', () => hydrateSlide(i, 'high'), { passive: true });
+    dot.addEventListener('focus', () => hydrateSlide(i, 'high'));
   });
 
   // Swipe Support
@@ -155,28 +224,21 @@ document.addEventListener('DOMContentLoaded', () => {
       touchEndX = e.changedTouches[0].screenX;
       const diff = touchStartX - touchEndX;
       if (Math.abs(diff) > 50) {
-        if (diff > 0) updateCarousel(currentSlideIndex + 1);
-        else updateCarousel(currentSlideIndex - 1);
-        startAuto();
+        const targetIndex = diff > 0 ? currentSlideIndex + 1 : currentSlideIndex - 1;
+        void selectCarouselSlide(targetIndex);
       }
     }, { passive: true });
   }
 
   const carouselWrapper = document.querySelector('.carousel-wrapper');
   if (carouselWrapper && totalSlides > 1) {
-    carouselWrapper.addEventListener('mouseenter', stopAuto);
-    carouselWrapper.addEventListener('mouseleave', startAuto);
-    carouselWrapper.addEventListener('focusin', stopAuto);
-    carouselWrapper.addEventListener('focusout', (event) => {
-      if (!carouselWrapper.contains(event.relatedTarget)) startAuto();
-    });
     carouselWrapper.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowLeft') {
         event.preventDefault();
-        updateCarousel(currentSlideIndex - 1);
+        void selectCarouselSlide(currentSlideIndex - 1);
       } else if (event.key === 'ArrowRight') {
         event.preventDefault();
-        updateCarousel(currentSlideIndex + 1);
+        void selectCarouselSlide(currentSlideIndex + 1);
       }
     });
 
@@ -190,121 +252,85 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.addEventListener('visibilitychange', () => document.hidden ? stopAuto() : startAuto());
   reducedMotionQuery.addEventListener?.('change', () => reducedMotionQuery.matches ? stopAuto() : startAuto());
-  updateCarousel(0);
+  void updateCarousel(0);
+  const warmAdjacentSlide = () => {
+    const warm = () => hydrateSlide(1, 'low');
+    if ('requestIdleCallback' in window) window.requestIdleCallback(warm, { timeout: 1800 });
+    else window.setTimeout(warm, 250);
+  };
+  if (document.readyState === 'complete') warmAdjacentSlide();
+  else window.addEventListener('load', warmAdjacentSlide, { once: true });
   startAuto();
 
-  /* --- Animation Intersection Observer --- */
-  const observerOptions = {
-    threshold: 0.15,
-    rootMargin: '0px 0px -50px 0px'
+  /* --- Defer decorative, below-fold media until it is useful --- */
+  const trustSection = document.querySelector('.trust-section');
+  const trustLogoImages = Array.from(document.querySelectorAll('.trust-logo-img'));
+  const wakeTrustLogos = () => {
+    trustLogoImages.forEach(image => {
+      image.fetchPriority = 'low';
+      image.loading = 'eager';
+    });
   };
 
-  const animationObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate-in');
-        animationObserver.unobserve(entry.target);
-      }
-    });
-  }, observerOptions);
-
-  if (!window.fosemApp) window.fosemApp = {};
-  window.fosemApp.animationObserver = animationObserver;
-
-  document.querySelectorAll('.fade-up, .fade-left, .fade-right, .scale-in').forEach(el => {
-    animationObserver.observe(el);
-  });
-
-  // Fallback: immediately animate elements already in the viewport on load
-  // The IntersectionObserver may miss elements that are already visible when it attaches
-  setTimeout(() => {
-    document.querySelectorAll('.fade-up, .fade-left, .fade-right, .scale-in').forEach(el => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < window.innerHeight && rect.bottom > 0) {
-        el.classList.add('animate-in');
-      }
-    });
-  }, 100);
-
-  /* --- Services Row Reveal Observer --- */
-  const serviceCards = Array.from(document.querySelectorAll('.services-new-grid .service-new-card'));
-  if (serviceCards.length > 0) {
-    const rows = [];
-    for (let i = 0; i < serviceCards.length; i += 3) {
-      rows.push(serviceCards.slice(i, i + 3));
-    }
-
-    const rowAnimated = Array(rows.length).fill(false);
-
-    const rowObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const card = entry.target;
-          const rowIndex = rows.findIndex(row => row.includes(card));
-          if (rowIndex !== -1 && !rowAnimated[rowIndex]) {
-            rowAnimated[rowIndex] = true;
-            const rowCards = rows[rowIndex];
-            const isEvenRow = rowIndex % 2 === 1; // 0-indexed: Row 0 Odd (L-to-R), Row 1 Even (R-to-L)
-
-            let staggerOrder;
-            if (isEvenRow) {
-              staggerOrder = [2, 1, 0]; // Right card first (index 2), Middle second (index 1), Left third (index 0)
-            } else {
-              staggerOrder = [0, 1, 2]; // Left card first (index 0), Middle second (index 1), Right third (index 2)
-            }
-
-            rowCards.forEach((c, indexInRow) => {
-              const positionInOrder = staggerOrder.indexOf(indexInRow);
-              const delay = positionInOrder * 220; // 220ms delay between cards
-              
-              // Set delay via transitionDelay style property
-              c.style.transitionDelay = `${delay}ms`;
-              c.classList.add('animate-in');
-              
-              // Clean up inline delay after animation finishes so hover has no delay
-              setTimeout(() => {
-                c.style.transitionDelay = '';
-              }, delay + 1100);
-
-              rowObserver.unobserve(c);
-            });
-          }
-        }
-      });
-    }, {
-      threshold: 0.20, // trigger when ~20% visible
-      rootMargin: '0px 0px -40px 0px'
-    });
-
-    serviceCards.forEach(card => {
-      rowObserver.observe(card);
-    });
-
-    // Fallback: immediately trigger animation for rows visible on page load
-    setTimeout(() => {
-      rows.forEach((rowCards, rowIndex) => {
-        if (!rowAnimated[rowIndex]) {
-          const firstCard = rowCards[0];
-          const rect = firstCard.getBoundingClientRect();
-          if (rect.top < window.innerHeight && rect.bottom > 0) {
-            rowAnimated[rowIndex] = true;
-            const isEvenRow = rowIndex % 2 === 1;
-            const staggerOrder = isEvenRow ? [2, 1, 0] : [0, 1, 2];
-            rowCards.forEach((c, indexInRow) => {
-              const positionInOrder = staggerOrder.indexOf(indexInRow);
-              const delay = positionInOrder * 220;
-              c.style.transitionDelay = `${delay}ms`;
-              c.classList.add('animate-in');
-              setTimeout(() => {
-                c.style.transitionDelay = '';
-              }, delay + 1100);
-              rowObserver.unobserve(c);
-            });
-          }
-        }
-      });
-    }, 150);
+  if (trustSection && trustLogoImages.length && 'IntersectionObserver' in window) {
+    const trustMediaObserver = new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      wakeTrustLogos();
+      observer.disconnect();
+    }, { rootMargin: '1400px 0px', threshold: 0 });
+    trustMediaObserver.observe(trustSection);
+  } else {
+    wakeTrustLogos();
   }
+
+  const parallaxSection = document.querySelector('.parallax-section');
+  if (parallaxSection) {
+    // The browser holds this plane fixed to the viewport. The section clips
+    // it in CSS, so scrolling never moves or resizes the photograph in JS.
+    const imagePlane = document.createElement('div');
+    imagePlane.className = 'parallax-image-plane';
+    imagePlane.setAttribute('aria-hidden', 'true');
+    parallaxSection.prepend(imagePlane);
+    parallaxSection.classList.add('has-image-plane');
+
+    let parallaxRequested = false;
+    const requestParallaxImage = () => {
+      if (parallaxRequested) return;
+      parallaxRequested = true;
+
+      const image = new Image();
+      image.decoding = 'async';
+      image.fetchPriority = 'low';
+      const applyBackground = () => {
+        if (image.naturalWidth > 0) parallaxSection.classList.add('is-background-ready');
+      };
+      image.addEventListener('load', applyBackground, { once: true });
+      // Match the CSS URL exactly so preload and background share one request.
+      image.src = 'assets/images/responsive/control-room-optimized.webp?v=32.0';
+      const decodePromise = image.decode?.();
+      decodePromise?.then(applyBackground).catch(() => {});
+    };
+    const requestParallaxWhenIdle = () => {
+      if ('requestIdleCallback' in window) window.requestIdleCallback(requestParallaxImage, { timeout: 1200 });
+      else window.setTimeout(requestParallaxImage, 200);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const parallaxObserver = new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        // Start just before arrival; no scroll-time layout reads are needed.
+        requestParallaxImage();
+      }, { rootMargin: '800px 0px', threshold: 0 });
+      parallaxObserver.observe(parallaxSection);
+    } else if (document.readyState === 'complete') {
+      requestParallaxWhenIdle();
+    } else {
+      window.addEventListener('load', requestParallaxWhenIdle, { once: true });
+    }
+  }
+
+  // Scroll reveals are shared with the solution pages in motion.js.
 
   document.querySelectorAll('.expandable-card .read-more-label').forEach(button => {
     button.addEventListener('click', () => {
@@ -320,58 +346,102 @@ document.addEventListener('DOMContentLoaded', () => {
   /* --- Stat Counter Observer --- */
   const statNumbers = document.querySelectorAll('.mv-stat-number');
   let statsStarted = false;
-  if (!reducedMotionQuery.matches) {
-    statNumbers.forEach(num => { num.textContent = '0'; });
-  }
-
-  const statsObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && !statsStarted) {
-        statsStarted = true;
-        animateStats();
-        statsObserver.disconnect();
-      }
-    });
-  }, { threshold: 0.3 });
-
   function animateStats() {
-    statNumbers.forEach(num => {
-      const target = parseInt(num.dataset.target);
+    if (statsStarted) return;
+    statsStarted = true;
+    statNumbers.forEach((num, index) => {
+      const target = Number.parseInt(num.dataset.target, 10);
+      if (!Number.isFinite(target)) return;
       if (reducedMotionQuery.matches) {
         num.textContent = target;
         return;
       }
-      const duration = 2000;
-      const start = performance.now();
-      num.classList.add('counting');
+      const track = document.createElement('span');
+      track.className = 'mv-stat-track';
+      track.setAttribute('aria-hidden', 'true');
 
-      const ghost = document.createElement('span');
-      ghost.classList.add('mv-stat-ghost');
-      num.parentElement.appendChild(ghost);
-
-      function update(now) {
-        const elapsed = now - start;
-        const progress = Math.min(elapsed / duration, 1);
-        const ease = 1 - Math.pow(1 - progress, 4);
-        const currentValue = Math.round(target * ease);
-        
-        num.textContent = currentValue;
-        ghost.textContent = currentValue;
-        
-        if (progress < 1) {
-          requestAnimationFrame(update);
-        } else {
-          num.classList.remove('counting');
-          ghost.classList.add('ghost-burst');
-          setTimeout(() => ghost.remove(), 1000);
-        }
+      for (let value = 0; value <= target; value += 1) {
+        const step = document.createElement('span');
+        step.className = 'mv-stat-step';
+        step.textContent = String(value);
+        track.append(step);
       }
-      requestAnimationFrame(update);
+
+      const highlight = document.createElement('span');
+      highlight.className = 'mv-stat-number-highlight';
+      highlight.setAttribute('aria-hidden', 'true');
+
+      const highlightTrack = track.cloneNode(true);
+      highlightTrack.classList.add('mv-stat-track-highlight');
+      highlight.append(highlightTrack);
+      num.replaceChildren(track, highlight);
+      num.classList.add('has-hover-highlight');
+      window.setTimeout(() => {
+        requestAnimationFrame(() => {
+          const targetTransform = `translateY(-${target}em)`;
+          track.style.transform = targetTransform;
+          highlightTrack.style.transform = targetTransform;
+        });
+      }, index * 120);
     });
   }
 
   const statsContainer = document.querySelector('.mv-stats');
-  if (statsContainer) statsObserver.observe(statsContainer);
+  if (statsContainer && statNumbers.length) {
+    const statCards = Array.from(statNumbers, number => ({ number, card: number.closest('.mv-stat') }))
+      .filter(({ card }) => card);
+    let statsResizeFrame = 0;
+    const syncStatNumberHighlight = () => {
+      statsResizeFrame = 0;
+      const measurements = statCards.map(({ card, number }) => ({
+        card,
+        cardRect: card.getBoundingClientRect(),
+        numberRect: number.getBoundingClientRect(),
+      }));
+      measurements.forEach(({ card, cardRect, numberRect }) => {
+        if (!cardRect.height || !numberRect.height) return;
+
+        const entry = Math.max(0, Math.min(100,
+          ((cardRect.bottom - numberRect.bottom) / cardRect.height) * 100
+        ));
+        const complete = Math.max(entry + 0.01, Math.min(100,
+          ((cardRect.bottom - numberRect.top) / cardRect.height) * 100
+        ));
+        const span = Math.max(complete - entry, 0.01);
+
+        const entryValue = `${entry.toFixed(4)}%`;
+        const scaleValue = (100 / span).toFixed(4);
+        if (card.style.getPropertyValue('--stat-number-entry') !== entryValue) {
+          card.style.setProperty('--stat-number-entry', entryValue);
+        }
+        if (card.style.getPropertyValue('--stat-number-scale') !== scaleValue) {
+          card.style.setProperty('--stat-number-scale', scaleValue);
+        }
+      });
+    };
+    const scheduleStatNumberHighlight = () => {
+      if (!statsResizeFrame) statsResizeFrame = requestAnimationFrame(syncStatNumberHighlight);
+    };
+
+    syncStatNumberHighlight();
+    window.addEventListener('resize', scheduleStatNumberHighlight, { passive: true });
+    if ('ResizeObserver' in window) {
+      const statsResizeObserver = new ResizeObserver(scheduleStatNumberHighlight);
+      statsResizeObserver.observe(statsContainer);
+      statNumbers.forEach(number => statsResizeObserver.observe(number));
+    }
+
+    if ('IntersectionObserver' in window) {
+      const statsObserver = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        animateStats();
+        statsObserver.disconnect();
+      }, { threshold: 0.25 });
+      statsObserver.observe(statsContainer);
+    } else {
+      animateStats();
+    }
+  }
 
   /* --- Mission statement progressive disclosure --- */
   const missionToggle = document.querySelector('.mv-read-more');
@@ -415,9 +485,9 @@ document.addEventListener('DOMContentLoaded', () => {
 const solutionsData = {
   'security-solutions': {
     title: 'Security Solutions',
-    desc: 'Fosem Controls engineers and deploys enterprise-grade security architecture. From perimeter intrusion detection to unified surveillance command centers, we provide uncompromising operational visibility and control.',
-    heroImage: 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=1600&q=80',
-    how: 'Every security deployment begins with a rigorous threat and vulnerability assessment of your facility. Fosem engineers then design a heavily redundant, micro-segmented network topology specifically for your surveillance and access control hardware. We seamlessly integrate globally trusted OEM equipment, ensuring zero blind spots and absolute data integrity. Our internationally certified teams handle the entire installation process, from complex civil works and structured cabling to the final software commissioning. Following handover, our Network Operations Center provides continuous remote monitoring, ensuring rapid field response and preventative maintenance to keep your high-risk environments secure around the clock.',
+    desc: 'Integrated security solutions bring surveillance, access control, alarms, and related systems together for clear oversight and dependable day-to-day operation.',
+    heroImage: 'assets/images/security-integrated-solutions-2026.jpg',
+    how: 'We begin by understanding the site, entry points, and operating requirements. Fosem can coordinate surveillance, access control, intercoms, alarms, and related security systems into a practical solution. Installation, configuration, and testing are planned around the selected equipment and site needs. At handover, clients receive guidance on the system, with maintenance and technical support available to help keep it operating reliably.',
     deliverables: [
 { title: 'Video Surveillance', desc: 'High-definition IP camera networks with AI-driven analytics.' },
       { title: 'Access Control', desc: 'Biometric and credential-based physical access management.' },
@@ -433,9 +503,9 @@ const solutionsData = {
   },
   'building-systems': {
     title: 'Building Systems',
-    desc: 'Fosem Controls transforms complex commercial facilities into highly efficient, unified environments. We engineer intelligent automation systems that drastically reduce energy consumption while maximizing mechanical asset lifespan.',
-    heroImage: 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1600&q=80',
-    how: 'Fosem approaches building automation as a holistic engineering challenge. We analyze your existing mechanical, electrical, and plumbing assets to design a unified control architecture based on open protocols like BACnet and KNX. Our engineers program intelligent, dynamic policies that automatically adapt HVAC, lighting, and power distribution to real-time facility occupancy and environmental conditions. We handle the complete integration—installing field sensors, programming programmable logic controllers, and commissioning the central management platform. Post-deployment, our team conducts continuous energy audits and predictive maintenance, ensuring your building operates at peak efficiency while lowering operational expenditure.',
+    desc: 'Building management and automation systems bring relevant building services into a coordinated, practical control environment.',
+    heroImage: 'assets/images/automation-system-2026.jpg',
+    how: 'We review the facility systems and operating needs, then plan a control approach that brings relevant building services into a coordinated management environment. Depending on project scope, this can include mechanical, electrical, lighting, and energy systems. Configuration, integration, testing, handover, and ongoing support are coordinated with the client and site team.',
     deliverables: [
       { title: 'Building Management Systems', desc: 'Centralized platforms for complete facility oversight.' },
       { title: 'HVAC Automation', desc: 'Dynamic climate control based on live occupancy metrics.' },
@@ -451,9 +521,9 @@ const solutionsData = {
   },
   'infrastructure': {
     title: 'Infrastructure',
-    desc: 'Fosem Controls designs and deploys the physical digital backbone for modern enterprises. We engineer highly resilient, future-proof networks capable of supporting mission-critical, high-bandwidth operations.',
-    heroImage: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&q=80',
-    how: 'Every infrastructure project begins with rigorous capacity planning and spatial design. Fosem engineers map out resilient, redundant network topologies that eliminate single points of failure. We deploy certified teams to execute precision structured cabling, fiber-optic splicing, and active switching installations, strictly adhering to BICSI and TIA/EIA international standards. Beyond cabling, we construct complete data center environments, including raised flooring, precision cooling, and uninterruptible power. Upon completion, every node and link is Fluke-tested and certified, providing you with a fully documented, robust foundation ready to support your most demanding enterprise applications.',
+    desc: 'IT infrastructure and structured cabling provide an organised foundation for the technology systems used across a facility.',
+    heroImage: 'assets/images/it-structural-cabling-2026.jpg',
+    how: 'We survey the site and its connectivity needs, then plan structured cable routes, equipment locations, and clear identification for future maintenance. Installation, termination, testing, and documentation are completed in line with the agreed project scope. Where required, the work can coordinate with network equipment and other building systems before handover.',
     deliverables: [
       { title: 'Data Center Buildouts', desc: 'Complete facility engineering including power and cooling.' },
       { title: 'Structured Cabling', desc: 'Certified copper and fiber-optic backbone installations.' },
@@ -469,9 +539,9 @@ const solutionsData = {
   },
   'energy': {
     title: 'Energy',
-    desc: 'Fosem Controls engineers highly reliable, sustainable power architectures. We integrate commercial renewables, battery storage, and traditional generation to guarantee absolute power resilience.',
-    heroImage: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1600&q=80',
-    how: "Every power project begins with deep analysis of your facility's load profile, identifying peak demands and critical operational dependencies. We then engineer a bespoke hybrid power architecture that intelligently synchronizes grid power, diesel generation, solar PV arrays, and battery energy storage systems (BESS). Our certified technicians handle the complex high-tension electrical integration, ensuring seamless, zero-millisecond failovers during utility outages. We configure advanced SCADA systems to provide you with live telemetry on power generation, storage health, and consumption, backed by our maintenance teams who ensure your power infrastructure operates flawlessly year-round.",
+    desc: 'Renewable energy solutions are planned around the site, its energy needs, and the agreed project scope.',
+    heroImage: 'assets/images/renewable-energy-2026.jpg',
+    how: 'We review the facility and its energy requirements, then develop a renewable-energy solution suited to the site and project scope. Installation and system integration are planned with the relevant building infrastructure, followed by operational checks, handover guidance, and support options agreed with the client.',
     deliverables: [
       { title: 'Hybrid Power Integration', desc: 'Seamless synchronization of grid, solar, and generator power.' },
       { title: 'Battery Storage (BESS)', desc: 'Industrial-scale energy storage for peak shaving and backup.' },
@@ -489,7 +559,7 @@ const solutionsData = {
     title: 'MEP',
     desc: 'Professional MEP systems covering mechanical, electrical, and plumbing needs for commercial and institutional facilities.',
     heroImage: 'assets/images/engineering_airport.webp',
-    how: 'We provide end-to-end mechanical, electrical, and plumbing engineering. Our certified teams design, install, and integrate complex HVAC, electrical power grids, and sanitation networks. From initial load planning to system commissioning, we ensure compliance with international construction standards and optimal facility utility performance.',
+    how: 'We coordinate mechanical, electrical, and plumbing systems to suit each facility and project scope. Design, installation, integration, and testing are planned with the client and relevant site teams, with handover information and support provided for the systems delivered.',
     deliverables: [
       { title: 'Mechanical Systems', desc: 'Centralized heating, cooling, and ventilation designs.' },
       { title: 'Electrical Engineering', desc: 'Secure power distribution, wiring, and safety grids.' },
@@ -505,9 +575,9 @@ const solutionsData = {
   },
   'access-control': {
     title: 'Access Control',
-    desc: 'Enterprise-grade credentialing, identity verification, and physical access barrier management designed to safeguard critical assets and facilities.',
+    desc: 'Access control and intercom systems help manage movement through entrances and other restricted areas.',
     heroImage: 'assets/images/solutions/access-control.webp',
-    how: 'Fosem engineers design access control systems with safety, security, and traceability in mind. We assess entry and exit points across your facilities, designing a secure topology bridging RFID readers, biometric scanning, and mobile credentials. We handle the complete electrical and mechanical integration, installing turnstiles, electromagnetic locks, and barrier gates linked with emergency fire override controls. Our software deployments centralize management, offering real-time auditing and automated directory sync.',
+    how: 'We review the site’s entry points and operating requirements, then plan an access-control system around the appropriate credentials, readers, doors, and barriers. Where required, access control can be coordinated with intercom, surveillance, and other security systems. The installation is configured and tested before user guidance and handover.',
     deliverables: [
       { title: 'Biometric Readers', desc: 'Fingerprint, facial recognition, and iris credential scanners.' },
       { title: 'Mobile Credentials', desc: 'Secure smartphone-based Bluetooth and NFC access.' },
@@ -523,9 +593,9 @@ const solutionsData = {
   },
   'fire-safety': {
     title: 'Fire Safety',
-    desc: 'Code-compliant addressable fire detection networks, automated suppression integration, and rapid-response life safety notification systems.',
+    desc: 'Fire detection, notification, and suppression systems can be coordinated for safe building operation.',
     heroImage: 'assets/images/solutions/fire-detection-safety.webp',
-    how: "Fosem approaches fire protection with zero compromise. We perform code validation and draft cause-and-effect matrix plans for complex facilities. Our certified teams install addressable alarm systems and VESDA early warning smoke detection in high-value environments. We execute the integrations with HVAC dampers, elevator recall, and access control overrides to guarantee automatic containment during emergency triggers.",
+    how: 'We plan fire detection and suppression systems to suit the building, its occupants, and the agreed project scope. Detection, notification, and relevant system integrations are installed and tested with the site team. Handover includes operating guidance and information on maintenance requirements.',
     deliverables: [
       { title: 'Addressable Panels', desc: 'Pinpoint device location mapping for fast hazard response.' },
       { title: 'Aspirating Detection', desc: 'VESDA air sampling networks for ultra-early warning.' },
@@ -541,9 +611,9 @@ const solutionsData = {
   },
   'automation-systems': {
     title: 'Automation Systems',
-    desc: 'Programmable Logic Controller (PLC) systems, SCADA telemetry platforms, and centralized mechanical-electrical coordination frameworks.',
+    desc: 'Building automation and control systems coordinate relevant facility services and provide clear operating status.',
     heroImage: 'assets/images/solutions/automation-system.webp',
-    how: 'We streamline facility operations by integrating mechanical-electrical components under high-availability automation logic. Our engineers program rugged PLCs and design intuitive SCADA HMI interfaces to map all mechanical, power, and thermal assets. We deploy edge-gateway routers to gather and analyze fieldbus telemetry (Modbus, BACnet, Profibus), giving operators unified oversight of critical systems.',
+    how: 'We review the processes and equipment to be controlled, then design and configure an automation approach suited to the facility. System interfaces are organised for clear operation and status visibility. Integration and functional testing are completed before operator guidance and handover.',
     deliverables: [
       { title: 'PLC Development', desc: 'Custom logic control scripts engineered for industrial hardware.' },
       { title: 'SCADA Telemetry', desc: 'Rich visualization screens mapping facility sensor nodes.' },
@@ -559,9 +629,9 @@ const solutionsData = {
   },
   'cctv-surveillance': {
     title: 'CCTV & Surveillance',
-    desc: 'High-definition network IP video architectures combined with edge AI analytics and centralized storage command structures.',
+    desc: 'CCTV and intelligent surveillance systems support visibility across entrances, shared areas, and other priority locations.',
     heroImage: 'assets/images/solutions/cctv-surveillance.webp',
-    how: 'Our surveillance team engineers systems tailored for high-risk and high-density areas. We analyze lens focal lengths and coverage zones to design IP camera distributions with zero blind spots. We configure robust network storage arrays (NVR/SAN), set up automated failovers, and integrate advanced edge-analytics like path-intrusion detection, facial matching, and automated license-plate recognition (LPR).',
+    how: 'We review the site, operating needs, and priority areas to plan camera locations and surveillance coverage. Systems are configured with suitable recording and viewing arrangements, and can include analytics where specified. Installation, testing, and user guidance are completed before handover.',
     deliverables: [
       { title: 'Ultra-HD IP Cameras', desc: 'Low-light, 4K, and thermal cameras for extreme conditions.' },
       { title: 'Edge AI Analytics', desc: 'Intelligent filters for motion, intrusion, and facial logs.' },
@@ -594,18 +664,18 @@ solutionsData['cctv-surveillance'] = {
 solutionsData['fire-detection-safety-systems'] = {
   ...solutionsData['fire-safety'],
   title: 'Fire Detection and Safety Systems',
-  desc: 'Addressable fire detection, early-warning monitoring, evacuation notification, and life-safety integrations engineered for rapid, coordinated emergency response.'
+  desc: 'Fire detection, notification, and suppression systems integrated for coordinated building safety.'
 };
 
 solutionsData['automation-system'] = {
   ...solutionsData['automation-systems'],
   title: 'Automation System',
-  desc: 'Centralised automation for building, electrical, mechanical, and operational systems, providing reliable control, live status visibility, and measurable efficiency.'
+  desc: 'Centralised automation for building, electrical, mechanical, and operational systems, providing coordinated control and clear status visibility.'
 };
 
 solutionsData['alarm-systems'] = {
   title: 'Alarm Systems',
-  desc: 'Professionally engineered intrusion, duress, perimeter, and critical-event alarm systems with dependable verification, escalation, and response workflows.',
+  desc: 'Intrusion, perimeter, and critical-event alarm systems configured to suit site requirements and operating needs.',
   heroImage: 'assets/images/solutions/alarm-systems.webp',
   how: 'We assess the facility, identify protected zones and response priorities, and design an alarm architecture around the actual operating risk. Detection devices, panic controls, control panels, communications paths, and monitoring software are configured with clear alarm priorities and escalation procedures. Every zone is commissioned through activation testing, signal verification, backup-power checks, user training, and documented maintenance schedules.',
   deliverables: [
@@ -625,7 +695,7 @@ solutionsData['alarm-systems'] = {
 solutionsData['renewable-energy'] = {
   ...solutionsData['energy'],
   title: 'Renewable Energy',
-  desc: 'Commercial solar, battery storage, hybrid generation, and energy monitoring systems designed for dependable power, lower operating costs, and long-term resilience.',
+  desc: 'Renewable-energy solutions designed around the facility and its project requirements.',
   heroImage: 'assets/images/slide5-renewable-energy.webp'
 };
 
@@ -651,9 +721,9 @@ solutionsData['vehicles-management-system'] = {
 solutionsData['it-structural-cabling'] = {
   ...solutionsData['infrastructure'],
   title: 'IT and Structural Cabling',
-  desc: 'Certified copper, fibre, wireless, server-room, and voice-data infrastructure forming a reliable digital backbone for modern facilities.',
+  desc: 'Structured cabling and IT infrastructure organised to provide reliable connectivity across modern facilities.',
   heroImage: 'assets/images/engineering_datacenter.webp',
-  how: 'We survey the facility, document capacity and service requirements, and design an organised cable and network architecture with defined pathways, distribution points, cabinets, labelling, grounding, and redundancy. Certified teams install and terminate copper and fibre links, configure racks and active network equipment, and validate every connection through professional testing. The completed system is delivered with test results, schedules, as-built records, and a clear maintenance plan.',
+  how: 'We survey the facility and connectivity needs, then plan cable routes, equipment locations, and clear identification for future maintenance. Teams install and terminate the specified copper and fibre links, configure relevant network equipment, and test connections according to the project scope. Handover includes relevant test information, schedules, and as-built records.',
   deliverables: [
     { title: 'Server & Network Rooms', desc: 'Organised racks, cabinets, patching, power, cooling coordination, and monitoring.' },
     { title: 'Copper Cabling', desc: 'Standards-compliant Category 6 and Category 6A voice-data installations.' },
@@ -684,13 +754,139 @@ Object.entries(solutionHeroImages).forEach(([solutionKey, imageUrl]) => {
 });
 
 if (!window.fosemApp) window.fosemApp = {};
+
+// A destination receives one brief lift cue after smooth scrolling; no animated borders.
+const serviceCardLift = (() => {
+  let target = null;
+
+  const hide = () => {
+    target?.classList.remove('focus-highlight-lift');
+    target = null;
+  };
+
+  const show = (nextTarget) => {
+    hide();
+    target = nextTarget;
+    target?.classList.add('focus-highlight-lift');
+  };
+
+  return Object.freeze({ show, hide });
+})();
+
+let solutionLoadRequestId = 0;
+const solutionHeroCache = new Map();
+
+const preloadSolutionHero = (url) => {
+  if (solutionHeroCache.has(url)) return solutionHeroCache.get(url);
+
+  const promise = new Promise(resolve => {
+    const image = new Image();
+    let settled = false;
+    const finish = (ready) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      resolve({
+        ready,
+        width: ready ? image.naturalWidth : 0,
+        height: ready ? image.naturalHeight : 0
+      });
+    };
+    const timeoutId = window.setTimeout(() => finish(false), 8000);
+    image.decoding = 'async';
+    image.fetchPriority = 'high';
+    image.addEventListener('load', () => finish(image.naturalWidth > 0), { once: true });
+    image.addEventListener('error', () => finish(false), { once: true });
+    image.src = url;
+    const decodePromise = image.decode?.();
+    decodePromise?.then(() => finish(image.naturalWidth > 0)).catch(() => {});
+  });
+
+  solutionHeroCache.set(url, promise);
+  promise.then(result => {
+    if (!result.ready) solutionHeroCache.delete(url);
+  });
+  return promise;
+};
+
+let currentViewTransition = null;
+const swapPrimaryView = (update, { solution = false } = {}) => {
+  currentViewTransition?.skipTransition();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const transition = {
+    animations: [],
+    cancelled: false,
+    finished: null,
+    skipTransition() {
+      this.cancelled = true;
+      this.animations.forEach(animation => animation.cancel());
+      if (currentViewTransition === this) {
+        currentViewTransition = null;
+        document.documentElement.classList.remove('is-routing');
+      }
+    }
+  };
+  currentViewTransition = transition;
+  document.documentElement.classList.add('is-routing');
+  const animate = (element, frames, duration, delay = 0) => {
+    if (!element || transition.cancelled) return Promise.resolve();
+    const animation = element.animate(frames, {
+      duration, delay, fill: 'both', easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+    });
+    transition.animations.push(animation);
+    return animation.finished.catch(() => {});
+  };
+  transition.finished = (async () => {
+    const previous = document.querySelector('#solutions-view:not(.view-hidden) .solutions-content, #home-view:not(.view-hidden)');
+    await animate(previous, [{ opacity: 1 }, { opacity: 0 }], reducedMotion ? 80 : 140);
+    if (transition.cancelled) return;
+    update();
+    if (transition.cancelled) return;
+    const surface = document.querySelector('#solutions-view:not(.view-hidden) .solutions-content, #home-view:not(.view-hidden)');
+    if (solution && !reducedMotion) {
+      const hero = surface?.querySelector('.sol-hero');
+      const text = surface?.querySelector('.sol-hero-text');
+      const image = surface?.querySelector('.sol-hero-image-wrapper');
+      const supportingSections = surface?.querySelectorAll('.sol-section, .sol-consultation') || [];
+      const animations = [
+        animate(hero, [{ opacity: 0, transform: 'translateX(40px)' }, { opacity: 1, transform: 'translateX(0)' }], 720),
+        animate(text, [{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'translateY(0)' }], 640, 100),
+        animate(image, [{ opacity: 0, transform: 'translateX(20px) scale(0.97)' }, { opacity: 1, transform: 'translateX(0) scale(1)' }], 780, 160)
+      ];
+      supportingSections.forEach((section, index) => {
+        if (section.getBoundingClientRect().top >= window.innerHeight) return;
+        animations.push(animate(section, [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], 640, 240 + index * 60));
+      });
+      await Promise.all(animations);
+    } else {
+      await animate(surface, [{ opacity: 0 }, { opacity: 1 }], reducedMotion ? 160 : 360);
+    }
+  })().finally(() => {
+    transition.animations.forEach(animation => animation.cancel());
+    if (currentViewTransition !== transition) return;
+    currentViewTransition = null;
+    document.documentElement.classList.remove('is-routing');
+  });
+  return transition;
+};
+
 Object.assign(window.fosemApp, {
-  renderContent: function(data, isInitialLoad) {
+  warmSolution: function(key) {
+    if (solutionsData[key]) preloadSolutionHero(versionLocalAsset(solutionsData[key].heroImage));
+  },
+  scrollDocumentToTop: function() {
+    // Solution pages share this document with the home page and footer. Reset
+    // the document scroll before swapping views so the old footer position is
+    // never carried into a newly opened product or solution.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  },
+
+  renderContent: function(data, isInitialLoad, preloadedImage = null) {
     const container = document.getElementById('solutions-content');
+    const requestId = solutionLoadRequestId;
     
     const applyHtml = () => {
-      const consultationSubject = encodeURIComponent(`Fosem Controls Consultation: ${data.title}`);
-      const consultationBody = encodeURIComponent(`Hello Fosem Controls,\n\nI would like to request a consultation about ${data.title}.\n\nProject details:\n`);
+      if (requestId !== solutionLoadRequestId) return;
       let html = `
         <!-- 1. Solution brief -->
         <section class="sol-hero sol-hero--editorial fade-up" data-image-shape="balanced">
@@ -701,7 +897,7 @@ Object.assign(window.fosemApp, {
           </div>
           <div class="sol-hero-image-wrapper scale-in" style="--stagger: 200ms">
             <div class="sol-hero-image-viewport">
-              <img src="${data.heroImage}" alt="${data.title}" class="sol-hero-image" loading="lazy" decoding="async">
+              <img src="${versionLocalAsset(data.heroImage)}" alt="${data.title}" class="sol-hero-image" loading="eager" fetchpriority="high" decoding="async">
             </div>
           </div>
         </section>
@@ -724,20 +920,18 @@ Object.assign(window.fosemApp, {
             <p>Bring us your brief. Our engineering team will shape it into a coordinated solution tailored to your requirements.</p>
           </div>
           <div class="sol-consultation-actions">
-            <a href="mailto:sales@fosemcontrols.com?subject=${consultationSubject}&amp;body=${consultationBody}" class="sol-btn-primary" aria-label="Email sales@fosemcontrols.com about ${data.title}">Request Consultation<span class="sol-arrow-icon" aria-hidden="true">→</span></a>
+            <a href="#contact" class="sol-btn-primary">Request Consultation<span class="sol-arrow-icon" aria-hidden="true">→</span></a>
           </div>
         </section>
       `;
 
+      window.fosemApp.animationObserver?.unobserveWithin(container);
       container.innerHTML = html;
 
       const hero = container.querySelector('.sol-hero--editorial');
       const heroImage = container.querySelector('.sol-hero-image');
-      const fitHeroFrameToImage = () => {
-        if (!hero || !heroImage || !heroImage.naturalWidth || !heroImage.naturalHeight) return;
-
-        const width = heroImage.naturalWidth;
-        const height = heroImage.naturalHeight;
+      const fitHeroFrame = (width, height) => {
+        if (!hero || !heroImage || !width || !height) return;
         const ratio = width / height;
         const shape = ratio < 0.84
           ? 'portrait'
@@ -752,8 +946,10 @@ Object.assign(window.fosemApp, {
         heroImage.width = width;
         heroImage.height = height;
       };
+      const fitHeroFrameToImage = () => fitHeroFrame(heroImage?.naturalWidth, heroImage?.naturalHeight);
 
-      if (heroImage?.complete) fitHeroFrameToImage();
+      if (preloadedImage?.ready) fitHeroFrame(preloadedImage.width, preloadedImage.height);
+      else if (heroImage?.complete) fitHeroFrameToImage();
       else heroImage?.addEventListener('load', fitHeroFrameToImage, { once: true });
 
       document.querySelector('.sol-content-area').scrollTo({ top: 0, behavior: 'instant' });
@@ -775,18 +971,10 @@ Object.assign(window.fosemApp, {
         });
       }, 100);
 
-      container.classList.remove('animating-out');
-      container.classList.add('animating-in');
-      void container.offsetWidth;
-      container.classList.remove('animating-in');
+      container.classList.remove('animating-out', 'animating-in');
     };
 
-    if (isInitialLoad) {
-      applyHtml();
-    } else {
-      container.classList.add('animating-out');
-      setTimeout(applyHtml, 300);
-    }
+    applyHtml();
   },
 
   updateSidebarState: function(solutionKey) {
@@ -799,21 +987,25 @@ Object.assign(window.fosemApp, {
     });
   },
 
-  loadSolution: function(solutionKey) {
+  loadSolution: async function(solutionKey) {
     const data = solutionsData[solutionKey];
     if (!data) return;
-    this.currentSolution = solutionKey;
 
     const homeView = document.getElementById('home-view');
     const solView = document.getElementById('solutions-view');
-    document.querySelector('.skip-link')?.setAttribute('href', '#solutions-view');
-    window.fosemNavigation?.closeAll();
 
     // If we are on a static subpage, redirect to index.html with hash
     if (!homeView || !solView) {
       window.location.href = `index.html#${solutionKey}`;
       return;
     }
+
+    const requestId = ++solutionLoadRequestId;
+    currentViewTransition?.skipTransition();
+    this.currentSolution = solutionKey;
+    document.title = `${data.title} | Fosem Controls`;
+    document.querySelector('.skip-link')?.setAttribute('href', '#solutions-view');
+    window.fosemNavigation?.closeAll();
 
     this.updateSidebarState(solutionKey);
 
@@ -822,56 +1014,87 @@ Object.assign(window.fosemApp, {
       window.history.pushState(null, '', `#${solutionKey}`);
     }
 
-    const isInitialLoad = !homeView.classList.contains('view-hidden');
+    solView.setAttribute('aria-busy', 'true');
+    const preloadedImage = await preloadSolutionHero(versionLocalAsset(data.heroImage));
+    if (requestId !== solutionLoadRequestId) return;
+    solView.removeAttribute('aria-busy');
 
-    if (isInitialLoad) {
-      homeView.style.opacity = '0';
-      setTimeout(() => {
-        homeView.classList.add('view-hidden');
-        homeView.setAttribute('aria-hidden', 'true');
-        this.renderContent(data, true);
-        solView.classList.remove('view-hidden');
-        solView.setAttribute('aria-hidden', 'false');
-        void solView.offsetWidth;
-        solView.style.opacity = '1';
-        solView.focus({ preventScroll: true });
-      }, 300);
-    } else {
-      this.renderContent(data, false);
-    }
+    // Fade out before changing content, layout and scroll position together.
+    // A product opened from the previous page's bottom starts at its own top.
+    const transition = swapPrimaryView(() => {
+      if (requestId !== solutionLoadRequestId) return;
+      this.renderContent(data, true, preloadedImage);
+      homeView.classList.add('view-hidden');
+      homeView.setAttribute('aria-hidden', 'true');
+      solView.classList.remove('view-hidden');
+      solView.setAttribute('aria-hidden', 'false');
+      document.querySelector('.sol-layout-wrapper')?.classList.add('detail-active');
+      this.scrollDocumentToTop();
+      solView.querySelectorAll('.fade-up, .fade-left, .fade-right, .scale-in').forEach(element => {
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) element.classList.add('animate-in');
+      });
+    }, { solution: true });
+    const focusSolution = () => {
+      if (requestId !== solutionLoadRequestId) return;
+      const solutionHeading = solView.querySelector('.sol-hero-title');
+      solutionHeading?.setAttribute('tabindex', '-1');
+      solutionHeading?.focus({ preventScroll: true });
+    };
+    if (transition?.finished) transition.finished.then(focusSolution).catch(focusSolution);
+    else window.requestAnimationFrame(focusSolution);
 
-    // Add detail-active for mobile master-detail layout
-    document.querySelector('.sol-layout-wrapper')?.classList.add('detail-active');
   },
 
-  goHome: function() {
+  goHome: function({ preserveHash = false, targetId = null } = {}) {
+    const requestId = ++solutionLoadRequestId;
+    currentViewTransition?.skipTransition();
     const homeView = document.getElementById('home-view');
     const solView = document.getElementById('solutions-view');
+    this.currentSolution = null;
     document.querySelector('.skip-link')?.setAttribute('href', '#home-view');
+    document.title = FOSEM_HOME_TITLE;
     window.fosemNavigation?.closeAll();
+    solView?.removeAttribute('aria-busy');
     
     // Clear hash silently
-    if (window.location.hash) {
+    if (!preserveHash && window.location.hash) {
       window.history.pushState(null, '', window.location.pathname + window.location.search);
     }
     
-    // Reset mobile detail view state
-    document.querySelector('.sol-layout-wrapper')?.classList.remove('detail-active');
-    
     if (solView && !solView.classList.contains('view-hidden')) {
-      solView.style.opacity = '0';
-      setTimeout(() => {
+      const transition = swapPrimaryView(() => {
+        if (requestId !== solutionLoadRequestId) return;
         solView.classList.add('view-hidden');
         solView.setAttribute('aria-hidden', 'true');
+        document.querySelector('.sol-layout-wrapper')?.classList.remove('detail-active');
         if (homeView) {
           homeView.classList.remove('view-hidden');
           homeView.setAttribute('aria-hidden', 'false');
-          void homeView.offsetWidth;
-          homeView.style.opacity = '1';
-          homeView.focus({ preventScroll: true });
         }
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }, 300);
+        // Set the destination before fading in the home page so a consultation
+        // opens directly at the enquiry form.
+        const target = targetId && document.getElementById(targetId);
+        const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().bottom || 80;
+        const destination = target ? target.getBoundingClientRect().top + window.scrollY - headerHeight - 32 : 0;
+        window.scrollTo({ top: Math.max(0, destination), behavior: 'instant' });
+      });
+      const finishHomeRoute = () => {
+        if (requestId !== solutionLoadRequestId) return;
+        if (targetId) this.scrollToAndFocus(targetId);
+        else homeView?.focus({ preventScroll: true });
+      };
+      if (transition?.finished) transition.finished.then(finishHomeRoute).catch(finishHomeRoute);
+      else window.requestAnimationFrame(finishHomeRoute);
+    } else if (targetId) {
+      homeView?.classList.remove('view-hidden');
+      homeView?.setAttribute('aria-hidden', 'false');
+      window.requestAnimationFrame(() => {
+        if (requestId === solutionLoadRequestId) this.scrollToAndFocus(targetId);
+      });
+    } else {
+      this.scrollDocumentToTop();
+      homeView?.focus({ preventScroll: true });
     }
   },
 
@@ -879,15 +1102,49 @@ Object.assign(window.fosemApp, {
     const targetEl = document.getElementById(targetId);
     if (!targetEl) return;
 
+    // Industry navigation highlights only the title and supporting text.
+    // Keeping their inner spans separate prevents the generic card treatment
+    // from moving or decorating the surrounding expertise layout.
+    if (targetEl.matches('.expertise-row, .expertise-sub-item')) {
+      serviceCardLift.hide();
+      document.querySelectorAll('.focus-highlight-lift, .focus-highlight-reduced').forEach(el => {
+        el.classList.remove('focus-highlight-lift', 'focus-highlight-reduced');
+      });
+      document.querySelectorAll('.industry-text-focus-active').forEach(el => {
+        el.classList.remove('industry-text-focus-active');
+      });
+
+      if (window.fosemApp.industryFocusTimeoutId) {
+        clearTimeout(window.fosemApp.industryFocusTimeoutId);
+      }
+
+      const focusTexts = targetEl.matches('.expertise-row')
+        ? targetEl.querySelectorAll(':scope > .expertise-row-header .industry-highlight-text')
+        : targetEl.querySelectorAll(':scope > h4 .industry-highlight-text, :scope > p .industry-highlight-text');
+      if (!focusTexts.length) return;
+      void focusTexts[0].offsetWidth;
+      focusTexts.forEach(text => text.classList.add('industry-text-focus-active'));
+      window.fosemApp.industryFocusTimeoutId = setTimeout(() => {
+        focusTexts.forEach(text => text.classList.remove('industry-text-focus-active'));
+        window.fosemApp.industryFocusTimeoutId = null;
+      }, 1250);
+      return;
+    }
+
+    // Section navigation should position the content without lifting an entire
+    // page section. The destination cue belongs only to individual service cards.
+    if (!targetEl.matches('.service-new-card')) return;
+
     // Clear any active focus cleanup timeout to prevent interruption conflicts
     if (window.fosemApp.focusTimeoutId) {
       clearTimeout(window.fosemApp.focusTimeoutId);
       window.fosemApp.focusTimeoutId = null;
     }
+    serviceCardLift.hide();
 
     // Remove focus highlights from any existing elements first
-    document.querySelectorAll('.focus-highlight-pop, .focus-highlight-nudge, .focus-highlight-reduced').forEach(el => {
-      el.classList.remove('focus-highlight-pop', 'focus-highlight-nudge', 'focus-highlight-reduced');
+    document.querySelectorAll('.focus-highlight-lift, .focus-highlight-reduced').forEach(el => {
+      el.classList.remove('focus-highlight-lift', 'focus-highlight-reduced');
     });
 
     const isPrefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -908,22 +1165,18 @@ Object.assign(window.fosemApp, {
     const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
     const isAlreadyVisible = (visibleHeight * visibleWidth) / (elemHeight * elemWidth) >= 0.60;
 
-    let animClass = '';
-    let duration = 0;
+    const animClass = 'focus-highlight-lift';
+    const duration = isAlreadyVisible ? 650 : 900;
 
-    if (isAlreadyVisible) {
-      animClass = 'focus-highlight-nudge';
-      duration = 1950;
-    } else {
-      animClass = 'focus-highlight-pop';
-      duration = 2050;
-    }
-
+    // Force a fresh animation cycle when the same service is selected twice.
+    void targetEl.offsetWidth;
     targetEl.classList.add(animClass);
+    serviceCardLift.show(targetEl, duration);
     
     // Store the timeout ID so we can cancel it if another card is focused
     window.fosemApp.focusTimeoutId = setTimeout(() => {
-      targetEl.classList.remove('focus-highlight-pop', 'focus-highlight-nudge', 'focus-highlight-reduced');
+      targetEl.classList.remove('focus-highlight-lift', 'focus-highlight-reduced');
+      serviceCardLift.hide();
       window.fosemApp.focusTimeoutId = null;
     }, duration);
   },
@@ -952,12 +1205,12 @@ Object.assign(window.fosemApp, {
     const isAlreadyFullyVisible = isBelowDropdown && isAboveViewportBottom;
 
     const slug = targetCard.id;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (isAlreadyFullyVisible) {
-      // Already perfectly visible: trigger focus animation after a short wait (150ms)
       setTimeout(() => {
         this.triggerCardFocus(slug);
-      }, 150);
+      }, prefersReducedMotion ? 0 : 90);
     } else {
       // Scroll to position the top of the card exactly at safeOffset
       const cardDocTop = cardRect.top + window.pageYOffset;
@@ -965,19 +1218,36 @@ Object.assign(window.fosemApp, {
 
       window.scrollTo({
         top: targetScrollY,
-        behavior: 'smooth'
+        behavior: prefersReducedMotion ? 'auto' : 'smooth'
       });
 
-      // Wait for smooth scroll to finish (approx 650ms) then trigger focus pop
-      setTimeout(() => {
+      if (prefersReducedMotion) {
         this.triggerCardFocus(slug);
-      }, 650);
+        return;
+      }
+
+      // Synchronize the cue with the actual end of scrolling. The timeout is a
+      // compatibility fallback for browsers that do not yet emit scrollend.
+      let focusTriggered = false;
+      let fallbackId = 0;
+      const finishFocus = () => {
+        if (focusTriggered) return;
+        focusTriggered = true;
+        window.clearTimeout(fallbackId);
+        window.removeEventListener('scrollend', finishFocus);
+        this.triggerCardFocus(slug);
+      };
+      window.addEventListener('scrollend', finishFocus, { once: true });
+      fallbackId = window.setTimeout(finishFocus, 1150);
     }
   },
 
   scrollToAndFocus: function(targetId) {
     const targetEl = document.getElementById(targetId);
     if (!targetEl) return;
+    const focusTarget = targetEl.querySelector('h1, h2') || targetEl;
+    focusTarget.setAttribute('tabindex', '-1');
+    focusTarget.focus({ preventScroll: true });
     const header = document.querySelector('.site-header');
     this.scrollTargetIntoSafeView(targetEl, null, header);
   }
@@ -985,6 +1255,11 @@ Object.assign(window.fosemApp, {
 
 // Intercept Clicks, Sidebar Navigation and Back to Home
 document.addEventListener('DOMContentLoaded', () => {
+  // The page swaps between two primary views under one URL. Native history
+  // scroll restoration can otherwise run after hashchange and override the
+  // explicit target positioning used by the router.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+
   // Handle click on any dropdown link with smooth scroll and zero-lag tab switching
   const dropdownLinks = document.querySelectorAll('.nav-item .dropdown-menu a');
   let isNavigating = false;
@@ -1011,14 +1286,6 @@ document.addEventListener('DOMContentLoaded', () => {
             window.fosemApp.loadSolution(slug);
           }
 
-          const navbar = document.querySelector('.site-header');
-          const navHeight = navbar ? navbar.offsetHeight : 80;
-          setTimeout(() => {
-            const targetView = document.getElementById('solutions-view');
-            if (!targetView) return;
-            const targetOffset = targetView.getBoundingClientRect().top + window.scrollY - navHeight - 24;
-            window.scrollTo({ top: targetOffset, behavior: 'smooth' });
-          }, 150);
           return;
         }
 
@@ -1036,6 +1303,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const targetEl = document.getElementById(slug);
                 if (!targetEl) return;
 
+                window.history.replaceState(null, '', `#${slug}`);
+                targetEl.setAttribute('tabindex', '-1');
+                targetEl.focus({ preventScroll: true });
                 const header = document.querySelector('.site-header');
                 window.fosemApp.scrollTargetIntoSafeView(targetEl, null, header);
               }, 60);
@@ -1058,20 +1328,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const targetEl = document.getElementById(slug);
             if (!targetEl) return;
 
-            document.querySelectorAll('.industry-focus-active').forEach(el => {
-              el.classList.remove('industry-focus-active');
+            document.querySelectorAll('.industry-text-focus-active').forEach(el => {
+              el.classList.remove('industry-text-focus-active');
             });
-            targetEl.classList.add('industry-focus-active');
 
             if (window.fosemApp.industryFocusTimeoutId) {
               clearTimeout(window.fosemApp.industryFocusTimeoutId);
-            }
-            window.fosemApp.industryFocusTimeoutId = setTimeout(() => {
-              targetEl.classList.remove('industry-focus-active');
               window.fosemApp.industryFocusTimeoutId = null;
-            }, 6000);
+            }
 
             window.history.replaceState(null, '', `#${slug}`);
+            targetEl.setAttribute('tabindex', '-1');
+            targetEl.focus({ preventScroll: true });
             const header = document.querySelector('.site-header');
             window.fosemApp.scrollTargetIntoSafeView(targetEl, null, header);
           };
@@ -1087,33 +1355,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Intercept all hash/section links across the whole page (e.g. footer home/services links)
-  const hashLinks = document.querySelectorAll('a[href^="#"], a[href^="index.html#"]');
-  hashLinks.forEach(link => {
-    link.addEventListener('click', (e) => {
-      const href = link.getAttribute('href');
-      
-      // Exempt solution and service detail links from normal page redirects
-      if (href && href.includes('#')) {
-        const slug = href.split('#')[1];
-        if (solutionsData[slug] || slug.startsWith('service-') || slug.startsWith('industry-') || slug.startsWith('expertise-')) {
-          return;
-        }
-      }
+  // Delegate section links so dynamically rendered consultation buttons use the
+  // same route as the logo, footer and home-page links. Routing also cancels a
+  // pending solution image load before it can reopen the previous destination.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const href = link.getAttribute('href');
+    if (!href.startsWith('#') && !href.startsWith('index.html#')) return;
 
-      const homeView = document.getElementById('home-view');
-      if (homeView && homeView.classList.contains('view-hidden')) {
-        e.preventDefault();
-        window.fosemApp.goHome();
-        const targetId = href.includes('#') ? href.split('#')[1] : '';
-        if (targetId) {
-          setTimeout(() => {
-            const targetEl = document.getElementById(targetId);
-            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
-          }, 400);
-        }
-      }
-    });
+    const targetId = href.split('#')[1];
+    if (!targetId || solutionsData[targetId] || targetId.startsWith('service-') || targetId.startsWith('industry-') || targetId.startsWith('expertise-')) return;
+    const homeView = document.getElementById('home-view');
+    const targetEl = document.getElementById(targetId);
+    if (!homeView || !targetEl || !homeView.contains(targetEl)) return;
+
+    event.preventDefault();
+    if (window.location.hash !== `#${targetId}`) {
+      window.history.pushState(null, '', `#${targetId}`);
+    }
+    window.fosemApp.goHome({ preserveHash: true, targetId });
   });
   
   // Sidebar navigation
@@ -1142,42 +1404,53 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       document.querySelector('.sol-layout-wrapper')?.classList.remove('detail-active');
       window.history.pushState(null, '', '#solutions-list');
+      window.setTimeout(() => document.querySelector('.sol-nav-btn.active')?.focus(), 0);
     });
   }
 
   // Deep linking: load solution or scroll to service if hash is present on load
+  const routeToHomeTarget = (targetId, delay = 0) => {
+    const expectedHash = window.location.hash;
+    window.setTimeout(() => {
+      if (window.location.hash !== expectedHash) return;
+      window.fosemApp.goHome({ preserveHash: true, targetId });
+    }, delay);
+  };
+
   const loadHashSolution = () => {
     const hash = window.location.hash;
     if (hash) {
       const solutionKey = hash.substring(1);
       if (solutionKey === 'solutions-list') {
+        const requestId = ++solutionLoadRequestId;
         const homeView = document.getElementById('home-view');
         const solView = document.getElementById('solutions-view');
         if (homeView && solView) {
           document.querySelector('.skip-link')?.setAttribute('href', '#solutions-view');
-          homeView.style.opacity = '0';
-          setTimeout(() => {
+          const transition = swapPrimaryView(() => {
+            if (requestId !== solutionLoadRequestId) return;
             homeView.classList.add('view-hidden');
             homeView.setAttribute('aria-hidden', 'true');
             solView.classList.remove('view-hidden');
             solView.setAttribute('aria-hidden', 'false');
-            void solView.offsetWidth;
-            solView.style.opacity = '1';
+            window.fosemApp.scrollDocumentToTop();
             document.querySelector('.sol-layout-wrapper')?.classList.remove('detail-active');
             window.fosemNavigation?.closeAll();
-            solView.focus({ preventScroll: true });
-          }, 300);
+          });
+          const focusSolutionList = () => {
+            if (requestId === solutionLoadRequestId) solView.focus({ preventScroll: true });
+          };
+          if (transition?.finished) transition.finished.then(focusSolutionList).catch(focusSolutionList);
+          else window.requestAnimationFrame(focusSolutionList);
         }
       } else if (solutionsData[solutionKey]) {
         window.fosemApp.loadSolution(solutionKey);
-      } else if (solutionKey.startsWith('service-')) {
-        setTimeout(() => {
-          window.fosemApp.scrollToAndFocus(solutionKey);
-        }, 300);
-      } else if (solutionKey.startsWith('industry-') || solutionKey.startsWith('expertise-')) {
-        setTimeout(() => {
-          window.fosemApp.scrollToAndFocus(solutionKey);
-        }, 300);
+      } else if (document.getElementById(solutionKey)) {
+        // A history restoration can arrive while the solution view is still
+        // mounted. Reveal home before resolving any section/service target.
+        routeToHomeTarget(solutionKey, 300);
+      } else {
+        window.fosemApp.goHome({ preserveHash: true });
       }
     }
   };
@@ -1193,26 +1466,26 @@ document.addEventListener('DOMContentLoaded', () => {
         loadHashSolution(); // Reuse the same logic
       } else if (solutionsData[solutionKey]) {
         window.fosemApp.loadSolution(solutionKey);
-      } else if (solutionKey.startsWith('service-')) {
-        window.fosemApp.scrollToAndFocus(solutionKey);
-      } else if (solutionKey.startsWith('industry-') || solutionKey.startsWith('expertise-')) {
-        window.fosemApp.scrollToAndFocus(solutionKey);
+      } else if (document.getElementById(solutionKey)) {
+        routeToHomeTarget(solutionKey);
+      } else {
+        window.fosemApp.goHome({ preserveHash: true });
       }
     } else {
       window.fosemApp.goHome();
     }
   });
 
-  /* --- Footer Enquiry Form Handler --- */
-  const footerEnquiryForm = document.getElementById('footer-enquiry-form');
-  if (footerEnquiryForm) {
-    footerEnquiryForm.addEventListener('submit', async (e) => {
+  /* --- Project Enquiry Form Handler --- */
+  const contactEnquiryForm = document.getElementById('contact-enquiry-form');
+  if (contactEnquiryForm) {
+    contactEnquiryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const status = document.getElementById('footer-enquiry-status');
-      const submitButton = footerEnquiryForm.querySelector('[type="submit"]');
+      const status = document.getElementById('contact-enquiry-status');
+      const submitButton = contactEnquiryForm.querySelector('[type="submit"]');
 
-      if (!footerEnquiryForm.checkValidity()) {
-        footerEnquiryForm.reportValidity();
+      if (!contactEnquiryForm.checkValidity()) {
+        contactEnquiryForm.reportValidity();
         if (status) status.textContent = 'Please complete all required fields correctly.';
         return;
       }
@@ -1224,14 +1497,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        const formData = new FormData(footerEnquiryForm);
+        const formData = new FormData(contactEnquiryForm);
         const response = await fetch('/', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
           body: new URLSearchParams(formData).toString()
         });
         if (!response.ok) throw new Error(`Form submission failed with ${response.status}`);
-        footerEnquiryForm.reset();
+        contactEnquiryForm.reset();
         if (status) status.textContent = 'Thank you. Your enquiry has been sent successfully.';
       } catch (error) {
         if (status) status.textContent = 'We could not send your enquiry. Please email sales@fosemcontrols.com instead.';

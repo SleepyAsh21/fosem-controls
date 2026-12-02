@@ -18,6 +18,9 @@ node_modules/
 bun.lock
 .agent/
 .agents/
+.codex/
+components/
+tools/
 test_env/
 
 # Local QA scripts and screenshots
@@ -40,6 +43,8 @@ assets/js/generate_large_data.cjs
 assets/main.js
 assets/js/main_backup.js
 assets/images/new-logo-fixed.png
+assets/images/new-logo-fixed-optimized.webp
+assets/assa-abloy.svg
 assets/images/service-installation.png
 assets/images/service-installation-field.jpg
 assets/images/slide7-fire-safety.jpg

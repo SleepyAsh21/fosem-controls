@@ -1,7 +1,6 @@
 /** Lightweight page behavior for static solution pages. */
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('site-header');
-  const logo = document.getElementById('logo-container');
   let scrollFrame = 0;
 
   window.addEventListener('scroll', () => {
@@ -12,40 +11,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }, { passive: true });
 
-  if (logo) {
-    logo.removeAttribute('onclick');
-    logo.removeAttribute('style');
-    logo.setAttribute('role', 'link');
-    logo.setAttribute('tabindex', '0');
-    logo.setAttribute('aria-label', 'Fosem Controls home');
-    const goHome = event => {
-      event.preventDefault();
-      window.location.href = 'index.html';
-    };
-    logo.addEventListener('click', goHome);
-    logo.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') goHome(event);
-    });
-  }
-
-  const revealElements = document.querySelectorAll('.fade-up, .fade-left, .fade-right, .scale-in');
-  if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('animate-in');
-        revealObserver.unobserve(entry.target);
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
-    revealElements.forEach(element => revealObserver.observe(element));
-  } else {
-    revealElements.forEach(element => element.classList.add('animate-in'));
-  }
-
-  const form = document.getElementById('footer-enquiry-form');
+  const form = document.getElementById('contact-enquiry-form');
   form?.addEventListener('submit', async event => {
     event.preventDefault();
-    const status = document.getElementById('footer-enquiry-status');
+    const status = document.getElementById('contact-enquiry-status');
     const submitButton = form.querySelector('[type="submit"]');
 
     if (!form.checkValidity()) {

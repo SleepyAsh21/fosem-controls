@@ -1,0 +1,6 @@
+interface:
+  display_name: "Screenshot-to-Code Precision"
+  short_description: "Rebuild UI from visual references with iterative screenshot checks"
+  default_prompt: "Use $screenshot-to-code-precision to recreate the supplied screenshot as a working, responsive UI in this project."
+policy:
+  allow_implicit_invocation: true

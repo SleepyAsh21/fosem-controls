@@ -7,15 +7,19 @@
   <title>Fosem Controls | Security &amp; Automation Solutions</title>
   <!-- Resource hints -->
   <link rel="dns-prefetch" href="https://images.unsplash.com">
-  <link rel="stylesheet" href="styles.css?v=14.0">
-  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg">
+  <link rel="preload" href="assets/fonts/source-sans-3-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.min.css?v=90.0">
+  <link rel="icon" type="image/jpeg" href="assets/images/logo.jpg?v=30.0">
   
   <!-- Preload Critical Assets -->
-  <link rel="preload" href="assets/images/responsive/slide1-partner-new-1280.webp" as="image" type="image/webp" fetchpriority="high" imagesrcset="assets/images/responsive/slide1-partner-new-640.webp 640w, assets/images/responsive/slide1-partner-new-1280.webp 1280w, assets/images/slide1-partner-new.webp 3424w" imagesizes="100vw">
+  <link rel="preload" href="assets/images/responsive/slide1-partner-new-1280.webp?v=30.0" as="image" type="image/webp" fetchpriority="high" imagesrcset="assets/images/responsive/slide1-partner-new-640.webp?v=30.0 640w, assets/images/responsive/slide1-partner-new-1280.webp?v=30.0 1280w, assets/images/slide1-partner-new.webp?v=30.0 3424w" imagesizes="100vw">
+  <noscript><style>.parallax-section{background-image:url('assets/images/responsive/control-room-optimized.webp?v=32.0')}</style></noscript>
   
   <!-- Deferred Scripts -->
-  <script src="assets/js/navigation.js?v=1.1" defer></script>
-  <script src="assets/js/main.js?v=18.0" defer></script>
+  <script src="assets/js/motion.js?v=3.0" defer></script>
+  <script src="assets/js/navigation.js?v=48.0" defer></script>
+  <script src="assets/js/main.js?v=61.0" defer></script>
+  <noscript><style>.fade-up,.fade-left,.fade-right,.scale-in,.service-new-card.reveal-left,.service-new-card.reveal-middle,.service-new-card.reveal-right{opacity:1!important;transform:none!important}</style></noscript>
 </head>
 <body>
   <a class="skip-link" href="#home-view">Skip to main content</a>
@@ -27,10 +31,10 @@
     <div class="header-inner">
 
       <!-- Logo -->
-      <div class="logo-container" id="logo-container">
-        <img src="assets/images/responsive/fosem-logo-header.webp" alt="Fosem Controls Logo" class="logo-img" width="360" height="182" decoding="async">
-        <span class="logo-tagline" id="logo-tagline">Systems Integrator, surveillance and business automation</span>
-      </div>
+      <a class="logo-container" id="logo-container" href="#hero" aria-label="Fosem Controls home">
+        <img src="assets/images/responsive/fosem-logo-header.webp?v=30.0" alt="Fosem Controls" class="logo-img" width="360" height="182" decoding="async" fetchpriority="high">
+        <span class="logo-tagline" id="logo-tagline" aria-hidden="true">Systems Integrator, surveillance and business automation</span>
+      </a>
 
       <!-- Mobile menu button -->
       <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Open navigation menu" aria-controls="main-nav" aria-expanded="false">
@@ -171,7 +175,7 @@
 
         <!-- Slide 1 — Trusted Partner -->
         <div class="carousel-slide active" data-index="0" role="group" aria-roledescription="slide" aria-label="1 of 9" aria-hidden="false">
-          <img src="assets/images/slide1-partner-new.webp" srcset="assets/images/responsive/slide1-partner-new-640.webp 640w, assets/images/responsive/slide1-partner-new-1280.webp 1280w, assets/images/slide1-partner-new.webp 3424w" sizes="100vw" alt="Your Trusted Partner — handshake across Africa" fetchpriority="high" loading="eager" width="3424" height="1248" decoding="async">
+          <img src="assets/images/slide1-partner-new.webp?v=30.0" srcset="assets/images/responsive/slide1-partner-new-640.webp?v=30.0 640w, assets/images/responsive/slide1-partner-new-1280.webp?v=30.0 1280w, assets/images/slide1-partner-new.webp?v=30.0 3424w" sizes="100vw" alt="Your Trusted Partner — handshake across Africa" fetchpriority="high" loading="eager" width="3424" height="1248" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h1 class="slide-title">Your Trusted Partner</h1>
@@ -182,7 +186,7 @@
 
         <!-- Slide 2 — Building Management -->
         <div class="carousel-slide" data-index="1" role="group" aria-roledescription="slide" aria-label="2 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide2-bms-new.webp" data-srcset="assets/images/responsive/slide2-bms-new-640.webp 640w, assets/images/responsive/slide2-bms-new-1280.webp 1280w, assets/images/slide2-bms-new.webp 1632w" sizes="100vw" alt="Building Management & Automation" fetchpriority="low" width="1632" height="640" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide2-building-management.webp?v=1.0" data-srcset="assets/images/responsive/slide2-building-management-640.webp?v=1.0 640w, assets/images/responsive/slide2-building-management-1280.webp?v=1.0 1280w, assets/images/responsive/slide2-building-management-1920.webp?v=1.0 1920w, assets/images/responsive/slide2-building-management-2560.webp?v=1.0 2560w, assets/images/slide2-building-management.webp?v=1.0 3368w" sizes="100vw" alt="Modern glass office towers against a vivid blue sky" fetchpriority="low" width="3368" height="2239" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Building Management <br>&amp; Automation</h2>
@@ -193,7 +197,7 @@
 
         <!-- Slide 3 — Advanced Surveillance -->
         <div class="carousel-slide" data-index="2" role="group" aria-roledescription="slide" aria-label="3 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide2-surveillance-new.webp" data-srcset="assets/images/responsive/slide2-surveillance-new-640.webp 640w, assets/images/responsive/slide2-surveillance-new-1280.webp 1280w, assets/images/slide2-surveillance-new.webp 3424w" sizes="100vw" alt="Advanced Surveillance — control room with monitors" fetchpriority="low" width="3424" height="1248" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide2-surveillance-new.webp?v=30.0" data-srcset="assets/images/responsive/slide2-surveillance-new-640.webp?v=30.0 640w, assets/images/responsive/slide2-surveillance-new-1280.webp?v=30.0 1280w, assets/images/slide2-surveillance-new.webp?v=30.0 3424w" sizes="100vw" alt="Advanced Surveillance — control room with monitors" fetchpriority="low" width="3424" height="1248" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Advanced Surveillance</h2>
@@ -204,7 +208,7 @@
 
         <!-- Slide 4 — Access Control & Intercom -->
         <div class="carousel-slide" data-index="3" role="group" aria-roledescription="slide" aria-label="4 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide4-access-control.webp" data-srcset="assets/images/responsive/slide4-access-control-640.webp 640w, assets/images/responsive/slide4-access-control-1280.webp 1280w, assets/images/slide4-access-control.webp 1312w" sizes="100vw" alt="Access Control & Intercom Solutions" fetchpriority="low" width="1312" height="800" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide4-access-control.webp?v=30.0" data-srcset="assets/images/responsive/slide4-access-control-640.webp?v=30.0 640w, assets/images/responsive/slide4-access-control-1280.webp?v=30.0 1280w, assets/images/slide4-access-control.webp?v=30.0 1312w" sizes="100vw" alt="Access Control & Intercom Solutions" fetchpriority="low" width="1312" height="800" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Access Control & <br>Intercom Solutions</h2>
@@ -215,7 +219,7 @@
 
         <!-- Slide 5 — Renewable Energy -->
         <div class="carousel-slide" data-index="4" role="group" aria-roledescription="slide" aria-label="5 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide5-renewable-energy.webp" data-srcset="assets/images/responsive/slide5-renewable-energy-640.webp 640w, assets/images/responsive/slide5-renewable-energy-1280.webp 1280w, assets/images/slide5-renewable-energy.webp 1440w" sizes="100vw" alt="Renewable Energy Solutions" fetchpriority="low" width="1440" height="736" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide5-renewable-energy.webp?v=30.0" data-srcset="assets/images/responsive/slide5-renewable-energy-640.webp?v=30.0 640w, assets/images/responsive/slide5-renewable-energy-1280.webp?v=30.0 1280w, assets/images/slide5-renewable-energy.webp?v=30.0 1440w" sizes="100vw" alt="Renewable Energy Solutions" fetchpriority="low" width="1440" height="736" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Renewable Energy Solutions</h2>
@@ -226,7 +230,7 @@
 
         <!-- Slide 6 — Mechanical, Electrical & Plumbing -->
         <div class="carousel-slide" data-index="5" role="group" aria-roledescription="slide" aria-label="6 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide6-hvac.webp" data-srcset="assets/images/responsive/slide6-hvac-640.webp 640w, assets/images/slide6-hvac.webp 1000w" sizes="100vw" alt="Mechanical, Electrical & Plumbing" fetchpriority="low" width="1000" height="546" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide6-hvac.webp?v=30.0" data-srcset="assets/images/responsive/slide6-hvac-640.webp?v=30.0 640w, assets/images/slide6-hvac.webp?v=30.0 1000w" sizes="100vw" alt="Mechanical, Electrical & Plumbing" fetchpriority="low" width="1000" height="546" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Mechanical, Electrical <br>&amp; Plumbing</h2>
@@ -237,7 +241,7 @@
 
         <!-- Slide 7 — Fire Safety -->
         <div class="carousel-slide" data-index="6" role="group" aria-roledescription="slide" aria-label="7 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide7-fire-safety.webp" data-srcset="assets/images/responsive/slide7-fire-safety-640.webp 640w, assets/images/responsive/slide7-fire-safety-1280.webp 1280w, assets/images/slide7-fire-safety.webp 1672w" sizes="100vw" alt="Fire detection, alarm, and suppression infrastructure" fetchpriority="low" width="1672" height="941" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide7-fire-safety.webp?v=30.0" data-srcset="assets/images/responsive/slide7-fire-safety-640.webp?v=30.0 640w, assets/images/responsive/slide7-fire-safety-1280.webp?v=30.0 1280w, assets/images/slide7-fire-safety.webp?v=30.0 1672w" sizes="100vw" alt="Fire detection, alarm, and suppression infrastructure" fetchpriority="low" width="1672" height="941" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Complete Fire Safety Systems</h2>
@@ -248,7 +252,7 @@
 
         <!-- Slide 8 — Smart Vehicle Management -->
         <div class="carousel-slide" data-index="7" role="group" aria-roledescription="slide" aria-label="8 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide8-smart-vehicle-management.webp" data-srcset="assets/images/responsive/slide8-smart-vehicle-management-640.webp 640w, assets/images/responsive/slide8-smart-vehicle-management-1280.webp 1280w, assets/images/slide8-smart-vehicle-management.webp 1344w" sizes="100vw" alt="Vehicle access gate and smart parking management systems" fetchpriority="low" width="1344" height="710" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide8-smart-vehicle-management.webp?v=30.0" data-srcset="assets/images/responsive/slide8-smart-vehicle-management-640.webp?v=30.0 640w, assets/images/responsive/slide8-smart-vehicle-management-1280.webp?v=30.0 1280w, assets/images/slide8-smart-vehicle-management.webp?v=30.0 1344w" sizes="100vw" alt="Vehicle access gate and smart parking management systems" fetchpriority="low" width="1344" height="710" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Smart Vehicle Management</h2>
@@ -259,7 +263,7 @@
 
         <!-- Slide 9 — Secure IT Infrastructure -->
         <div class="carousel-slide carousel-slide--secure-it" data-index="8" role="group" aria-roledescription="slide" aria-label="9 of 9" aria-hidden="true">
-          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide9-secure-it.webp" data-srcset="assets/images/responsive/slide9-secure-it-640.webp 640w, assets/images/responsive/slide9-secure-it-1280.webp 1280w, assets/images/slide9-secure-it.webp 1672w" sizes="100vw" alt="Cybersecurity, data protection, and secure network infrastructure" fetchpriority="low" width="1672" height="941" decoding="async">
+          <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-src="assets/images/slide9-secure-it.webp?v=30.0" data-srcset="assets/images/responsive/slide9-secure-it-640.webp?v=30.0 640w, assets/images/responsive/slide9-secure-it-1280.webp?v=30.0 1280w, assets/images/slide9-secure-it.webp?v=30.0 1672w" sizes="100vw" alt="Cybersecurity, data protection, and secure network infrastructure" fetchpriority="low" width="1672" height="941" decoding="async">
           <div class="slide-overlay"></div>
           <div class="slide-content content-left">
             <h2 class="slide-title">Secure IT. Connected Future</h2>
@@ -316,31 +320,30 @@
         </h2>
 
         <!-- Brief intro paragraph -->
-        <p class="mv-intro fade-left" style="--stagger: 200ms">A cross‑border systems integrator with expertise spanning engineering, commercial operations, procurement, project management, innovation, and business development. Since 2020, we have executed projects across five African countries, building trusted security ecosystems.</p>
+        <p class="mv-intro fade-left" style="--stagger: 200ms">We are Globlal partner systems integrator delivering Building Systems, IT Systems, and extra-low-voltage (ELV) solutions—including Security, Safety, and automation—across Africa. Our work brings commercial expertise, engineering, procurement, and project management together to deliver innovation and integrated systems for organizations in our chosen market</p>
 
-        <!-- Stat counters -->
-        <div class="mv-stats fade-up" style="--stagger: 350ms">
-          <div class="mv-stat" role="group" aria-label="5 countries served">
-            <div class="mv-stat-row" aria-hidden="true">
-              <span class="mv-stat-number" data-target="5">5</span>
+        <!-- Compact company metrics -->
+        <div class="mv-stats" role="group" aria-label="Fosem Controls at a glance">
+          <article class="mv-stat fade-up" style="--stagger: 0ms" aria-label="6 countries served">
+            <div class="mv-stat-content">
+              <div class="mv-stat-row" aria-hidden="true"><span class="mv-stat-number" data-target="6">6</span></div>
+              <span class="mv-stat-label" aria-hidden="true">Countries served</span>
             </div>
-            <span class="mv-stat-label" aria-hidden="true">Countries</span>
-          </div>
-          <div class="mv-stat-divider"></div>
-          <div class="mv-stat" role="group" aria-label="Over 8 years of expertise">
-            <div class="mv-stat-row" aria-hidden="true">
-              <span class="mv-stat-number" data-target="8">8</span><span class="mv-stat-plus">+</span>
+          </article>
+          <article class="mv-stat fade-up" style="--stagger: 100ms" aria-label="Over 8 years of expertise">
+            <div class="mv-stat-content">
+              <div class="mv-stat-row" aria-hidden="true"><span class="mv-stat-number" data-target="8">8</span><span class="mv-stat-plus">+</span></div>
+              <span class="mv-stat-label" aria-hidden="true">Years of expertise</span>
             </div>
-            <span class="mv-stat-label" aria-hidden="true">Years of expertise</span>
-          </div>
-          <div class="mv-stat-divider"></div>
-          <div class="mv-stat" role="group" aria-label="4 regional offices">
-            <div class="mv-stat-row" aria-hidden="true">
-              <span class="mv-stat-number" data-target="4">4</span>
+          </article>
+          <article class="mv-stat fade-up" style="--stagger: 200ms" aria-label="4 regional offices">
+            <div class="mv-stat-content">
+              <div class="mv-stat-row" aria-hidden="true"><span class="mv-stat-number" data-target="4">4</span></div>
+              <span class="mv-stat-label" aria-hidden="true">Regional offices</span>
             </div>
-            <span class="mv-stat-label" aria-hidden="true">Regional offices</span>
-          </div>
+          </article>
         </div>
+
       </div>
 
       <!-- Right column: Mission & Vision cards -->
@@ -374,12 +377,37 @@
   <!-- ============================================
        PARALLAX DIVIDER
        ============================================ -->
-  <section class="parallax-section">
+  <section class="parallax-section" id="security-architecture">
     <div class="parallax-overlay"></div>
-    <div class="parallax-content fade-up" style="--stagger: 0ms">
-      <h2 class="parallax-title fade-up" style="--stagger: 100ms">Uncompromising Security Architecture</h2>
-      <p class="parallax-subtitle fade-up" style="--stagger: 200ms">Real-time surveillance, automated threat response, and centralized command operations for the most demanding environments.</p>
+    <div class="parallax-content">
+      <h2 class="parallax-title fade-up" style="--stagger: 0ms">Uncompromising Security Architecture</h2>
+      <p class="parallax-subtitle fade-up" style="--stagger: 100ms">Real-time surveillance, automated threat response, and centralized command operations for the most demanding environments.</p>
     </div>
+    <a class="parallax-seal" href="#contact" aria-label="Contact us">
+      <svg class="parallax-seal-art" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="fosem-seal-type-path" d="M 100,100 m -82,0 a 82,82 0 1,1 164,0 a 82,82 0 1,1 -164,0" />
+        </defs>
+        <circle class="parallax-seal-disc" cx="100" cy="100" r="97" />
+        <circle class="parallax-seal-outer-ring" cx="100" cy="100" r="93" />
+        <g class="parallax-seal-type-orbit">
+          <text class="parallax-seal-type">
+            <textPath href="#fosem-seal-type-path" startOffset="0%" textLength="460" lengthAdjust="spacing">CONTACT US · CONTACT US · CONTACT US · CONTACT US · </textPath>
+          </text>
+        </g>
+        <g class="parallax-seal-ring-orbit">
+          <circle class="parallax-seal-ring-track" cx="100" cy="100" r="66" />
+        </g>
+        <circle class="parallax-seal-hub" cx="100" cy="100" r="43" />
+        <circle class="parallax-seal-hub-rim" cx="100" cy="100" r="39" />
+        <g class="parallax-seal-wheel">
+          <circle class="parallax-seal-wheel-rim" cx="100" cy="100" r="28" />
+          <path class="parallax-seal-spokes" d="M100 73v14 M100 113v14 M73 100h14 M113 100h14 M80.9 80.9l9.9 9.9 M109.2 109.2l9.9 9.9 M119.1 80.9l-9.9 9.9 M90.8 109.2l-9.9 9.9" />
+          <circle class="parallax-seal-wheel-inner" cx="100" cy="100" r="13" />
+          <circle class="parallax-seal-wheel-core" cx="100" cy="100" r="4.5" />
+        </g>
+      </svg>
+    </a>
   </section>
 
   <!-- ============================================
@@ -396,24 +424,24 @@
       </div>
 
       <!-- Services Grid -->
-      <div class="services-new-grid" role="grid">
+      <div class="services-new-grid">
 
         <!-- CARD 1 -->
-        <div id="service-design" class="service-new-card reveal-left expandable-card" role="gridcell">
+        <div id="service-design" class="service-new-card reveal-left expandable-card">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-design.webp?v=2" alt="End-to-End System Design" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-design.webp?v=30.0" alt="End-to-End System Design" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">End-to-End System Design</h3>
-            <p class="service-card-desc line-clamp-3" id="service-design-description">Integrated control solutions designed for seamless performance and long-term scalability. We engineer highly redundant systems for security, automation, and extra-low-voltage (ELV) requirements.</p>
+            <p class="service-card-desc line-clamp-3" id="service-design-description">Integrated control solutions designed for seamless performance and long-term scalability. We engineer highly redundant systems for integrated technology solutions, security, automation, and extra-low-voltage (ELV) requirements.</p>
             <button type="button" class="read-more-label" aria-expanded="false" aria-controls="service-design-description">Read more</button>
           </div>
         </div>
 
         <!-- CARD 2 -->
-        <div id="service-procurement" class="service-new-card reveal-middle" role="gridcell">
+        <div id="service-procurement" class="service-new-card reveal-middle">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-procurement.webp?v=2" alt="Procurement" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-procurement.webp?v=30.0" alt="Procurement" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Procurement</h3>
@@ -422,32 +450,32 @@
         </div>
 
         <!-- CARD 3 -->
-        <div id="service-installation" class="service-new-card reveal-right" role="gridcell">
+        <div id="service-installation" class="service-new-card reveal-right">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-installation-field.webp?v=1" alt="Installation technician configuring access-control turnstiles" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-installation-field.webp?v=30.0" alt="Installation technician configuring access-control turnstiles" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Installation</h3>
-            <p class="service-card-desc">Professional system installation carried out with precision, safety, and efficiency.</p>
+            <p class="service-card-desc">Professional system installation executed with precision, safety, and efficiency, reinforced by rigorous quality control measures.</p>
           </div>
         </div>
 
         <!-- CARD 4 -->
-        <div id="service-programming" class="service-new-card reveal-left expandable-card" role="gridcell">
+        <div id="service-programming" class="service-new-card reveal-left expandable-card">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-programming.webp?v=2" alt="Programming & Configuration" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-programming.webp?v=30.0" alt="Programming & Configuration" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Programming &amp; Configuration</h3>
-            <p class="service-card-desc line-clamp-3" id="service-programming-description">Customized programming and system setup optimized for smooth operation and control. We write code and configure devices for high-value building automation platforms (BMS), CCTV cameras, and biometrics control.</p>
+            <p class="service-card-desc line-clamp-3" id="service-programming-description">Tailored programming and system configuration designed to ensure seamless operation, intuitive control, and long-term reliability.</p>
             <button type="button" class="read-more-label" aria-expanded="false" aria-controls="service-programming-description">Read more</button>
           </div>
         </div>
 
         <!-- CARD 5 -->
-        <div id="service-commissioning" class="service-new-card reveal-middle" role="gridcell">
+        <div id="service-commissioning" class="service-new-card reveal-middle">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-commissioning.webp?v=2" alt="Project Commissioning" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-commissioning.webp?v=30.0" alt="Project Commissioning" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Project Commissioning</h3>
@@ -456,9 +484,9 @@
         </div>
 
         <!-- CARD 6 -->
-        <div id="service-integration" class="service-new-card reveal-right" role="gridcell">
+        <div id="service-integration" class="service-new-card reveal-right">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-integration.webp?v=2" alt="Systems Integration" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-integration.webp?v=30.0" alt="Systems Integration" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Systems Integration</h3>
@@ -467,9 +495,9 @@
         </div>
 
         <!-- CARD 7 -->
-        <div id="service-management" class="service-new-card reveal-left" role="gridcell">
+        <div id="service-management" class="service-new-card reveal-left">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-management.webp?v=2" alt="Project Management & Oversight" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-management.webp?v=30.0" alt="Project Management & Oversight" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Project Management &amp; Oversight</h3>
@@ -478,9 +506,9 @@
         </div>
 
         <!-- CARD 8 -->
-        <div id="service-maintenance" class="service-new-card reveal-middle" role="gridcell">
+        <div id="service-maintenance" class="service-new-card reveal-middle">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-maintenance.webp?v=2" alt="Maintenance" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-maintenance-closeup.jpg" alt="Maintenance technician servicing an electrical control panel" loading="lazy" fetchpriority="low" width="567" height="734" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Maintenance</h3>
@@ -489,9 +517,9 @@
         </div>
 
         <!-- CARD 9 -->
-        <div id="service-consulting" class="service-new-card reveal-right" role="gridcell">
+        <div id="service-consulting" class="service-new-card reveal-right">
           <div class="service-card-image-wrapper">
-            <img src="assets/images/service-consulting.webp?v=2" alt="Consulting" loading="lazy" width="800" height="450" decoding="async">
+            <img src="assets/images/service-consulting.webp?v=30.0" alt="Consulting" loading="lazy" fetchpriority="low" width="800" height="450" decoding="async">
           </div>
           <div class="service-card-content">
             <h3 class="service-card-title">Consulting</h3>
@@ -514,99 +542,99 @@
         <h2 class="expertise-title fade-up" style="--stagger: 0ms">Our Expertise</h2>
         <p class="expertise-subtitle fade-up" style="--stagger: 100ms">Delivering integrated security, safety, automation and infrastructure solutions across critical sectors and complex environments across Africa.</p>
       </div>
-      <div class="expertise-matrix fade-up" style="--stagger: 200ms">
+      <div class="expertise-matrix">
         
         <!-- Category 1 -->
-        <div class="expertise-row" id="expertise-energy">
+        <div class="expertise-row fade-up" style="--stagger: 0ms" id="expertise-energy">
           <div class="expertise-row-header">
             <div class="expertise-row-icon">
-              <img src="assets/images/responsive/expertise-critical-520.webp" alt="Critical Infrastructure Icon" loading="lazy" width="520" height="520" decoding="async">
+              <img src="assets/images/responsive/expertise-critical-520.webp?v=30.0" alt="Critical Infrastructure Icon" loading="lazy" fetchpriority="low" width="520" height="520" decoding="async">
             </div>
-            <h3 class="expertise-row-title">Critical &amp; Energy Infrastructure</h3>
-            <p class="expertise-row-desc">Protecting highly regulated, high-risk assets requiring absolute operational resilience.</p>
+            <h3 class="expertise-row-title"><span class="industry-highlight-text">Critical &amp; Energy Infrastructure</span></h3>
+            <p class="expertise-row-desc"><span class="industry-highlight-text industry-highlight-copy">Protecting highly regulated, high-risk assets requiring absolute operational resilience.</span></p>
           </div>
           <div class="expertise-row-items">
             <div class="expertise-sub-item" id="industry-oil-gas">
-              <h4>Oil &amp; Gas</h4>
-              <p>Critical infrastructure protection and operational resilience for processing plants and pipelines.</p>
+              <h4><span class="industry-highlight-text">Oil &amp; Gas</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Critical infrastructure protection and operational resilience for workshops, administrative facilities, plants, and pipelines.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-airports-ports">
-              <h4>Airports &amp; Ports</h4>
-              <p>Perimeter security, large-scale monitoring, and passenger flow safety solutions.</p>
+              <h4><span class="industry-highlight-text">Airports &amp; Ports</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Perimeter security, large-scale monitoring, and passenger flow safety solutions.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-data-centers">
-              <h4>Data Centers</h4>
-              <p>Mission-critical protection, access control, and environmental monitoring systems.</p>
+              <h4><span class="industry-highlight-text">Data Centers</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Mission-critical protection, access control, and environmental monitoring systems.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-network-power">
-              <h4>Network Security &amp; Power</h4>
-              <p>Secure communications and resilient power infrastructure for continuous operation.</p>
+              <h4><span class="industry-highlight-text">Network Security &amp; Power</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Secure communications and resilient power infrastructure for continuous operation.</span></p>
             </div>
           </div>
         </div>
 
         <!-- Category 2 -->
-        <div class="expertise-row" id="expertise-real-estate">
+        <div class="expertise-row fade-up" style="--stagger: 100ms" id="expertise-real-estate">
           <div class="expertise-row-header">
             <div class="expertise-row-icon">
-              <img src="assets/images/responsive/expertise-commercial-520.webp" alt="Commercial Real Estate Icon" loading="lazy" width="520" height="520" decoding="async">
+              <img src="assets/images/responsive/expertise-commercial-520.webp?v=30.0" alt="Commercial Real Estate Icon" loading="lazy" fetchpriority="low" width="520" height="520" decoding="async">
             </div>
-            <h3 class="expertise-row-title">Commercial &amp; Real Estate</h3>
-            <p class="expertise-row-desc">Integrated security and facility management solutions for modern developments.</p>
+            <h3 class="expertise-row-title"><span class="industry-highlight-text">Commercial &amp; Real Estate</span></h3>
+            <p class="expertise-row-desc"><span class="industry-highlight-text industry-highlight-copy">Integrated security and facility management solutions for modern developments.</span></p>
           </div>
           <div class="expertise-row-items">
             <div class="expertise-sub-item" id="industry-banking">
-              <h4>Banking</h4>
-              <p>Integrated security, monitoring, and rigorous access control systems.</p>
+              <h4><span class="industry-highlight-text">Banking</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Integrated security, monitoring, and rigorous access control systems.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-commercial-properties">
-              <h4>Commercial Properties</h4>
-              <p>Unified facility management and comprehensive tenant safety solutions.</p>
+              <h4><span class="industry-highlight-text">Commercial Properties</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Unified facility management and comprehensive tenant safety solutions.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-high-rise">
-              <h4>High-Rise Developments</h4>
-              <p>Smart building technologies and centralized automation systems.</p>
+              <h4><span class="industry-highlight-text">High-Rise Developments</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Smart building technologies and centralized automation systems.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-retail">
-              <h4>Retail</h4>
-              <p>Loss prevention, surveillance analytics, and customer safety integrations.</p>
+              <h4><span class="industry-highlight-text">Retail</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Loss prevention, surveillance analytics, and customer safety integrations.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-internet-services-software">
-              <h4>Internet Services &amp; Software</h4>
-              <p>To provide a secure safety environment for users.</p>
+              <h4><span class="industry-highlight-text">Internet Services &amp; Software</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Security and access controls that help protect users, services, and supporting infrastructure.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-telecom">
-              <h4>Telecom</h4>
-              <p>To ensure resilient structured voice and data cabling, carrier-neutral rooms, and cellular repeaters are protected and secure.</p>
+              <h4><span class="industry-highlight-text">Telecom</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Secure voice and data infrastructure, communications rooms, and related facilities.</span></p>
             </div>
           </div>
         </div>
 
         <!-- Category 3 -->
-        <div class="expertise-row" id="expertise-civil">
+        <div class="expertise-row fade-up" style="--stagger: 200ms" id="expertise-civil">
           <div class="expertise-row-header">
             <div class="expertise-row-icon">
-              <img src="assets/images/responsive/expertise-urban-520.webp" alt="Urban & Civil Infrastructure Icon" loading="lazy" width="520" height="520" decoding="async">
+              <img src="assets/images/responsive/expertise-urban-520.webp?v=30.0" alt="Urban & Civil Infrastructure Icon" loading="lazy" fetchpriority="low" width="520" height="520" decoding="async">
             </div>
-            <h3 class="expertise-row-title">Urban &amp; Civil Infrastructure</h3>
-            <p class="expertise-row-desc">City-wide monitoring, intelligent traffic control, and public safety networks.</p>
+            <h3 class="expertise-row-title"><span class="industry-highlight-text">Urban &amp; Civil Infrastructure</span></h3>
+            <p class="expertise-row-desc"><span class="industry-highlight-text industry-highlight-copy">City-wide monitoring, intelligent traffic control, and public safety networks.</span></p>
           </div>
           <div class="expertise-row-items">
             <div class="expertise-sub-item" id="industry-urban-surveillance">
-              <h4>Urban Surveillance</h4>
-              <p>City-wide monitoring systems and proactive public safety command centers.</p>
+              <h4><span class="industry-highlight-text">Urban Surveillance</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">City-wide monitoring systems and proactive public safety command centers.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-smart-cities">
-              <h4>Traffic &amp; Smart Cities</h4>
-              <p>Intelligent traffic monitoring, ALPR, and unified smart city control technologies.</p>
+              <h4><span class="industry-highlight-text">Traffic &amp; Smart Cities</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Intelligent traffic monitoring and coordinated public-safety systems for urban environments.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-civil-infrastructure">
-              <h4>Civil Infrastructure</h4>
-              <p>Security and automation for complex civil infrastructure projects and utilities.</p>
+              <h4><span class="industry-highlight-text">Civil Infrastructure</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Security and automation for complex civil infrastructure projects and utilities.</span></p>
             </div>
             <div class="expertise-sub-item" id="industry-residential-hubs">
-              <h4>Residential Hubs</h4>
-              <p>Community-wide smart home integration, perimeter safety, and access control.</p>
+              <h4><span class="industry-highlight-text">Residential Hubs</span></h4>
+              <p><span class="industry-highlight-text industry-highlight-copy">Community-wide smart home integration, perimeter safety, and access control.</span></p>
             </div>
           </div>
         </div>
@@ -625,30 +653,30 @@
       <div class="trust-marquee fade-up" style="--stagger: 100ms">
         <div class="trust-track">
           <div class="trust-group">
-            <img src="./assets/honeywell.webp" alt="Honeywell" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="./assets/axis.webp" alt="Axis" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/lenels2.webp" alt="LenelS2" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="./assets/hid.webp" alt="HID" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/milestone.svg" alt="Milestone" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="assets/images/responsive/genetec-520.webp" alt="Genetec" class="trust-logo-img" loading="lazy" width="520" height="97" decoding="async">
-            <img src="./assets/zkteco.svg" alt="ZKTeco" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/dahua.webp" alt="Dahua" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/ajax.webp" alt="AJAX" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="assets/images/responsive/alcea-assa-abloy-520.webp" alt="ALCEA, part of ASSA ABLOY" class="trust-logo-img" loading="lazy" width="520" height="258" decoding="async">
+            <a class="trust-logo-link" href="https://www.honeywell.com/us/en" target="_blank" rel="noopener noreferrer" aria-label="Visit Honeywell website (opens in a new tab)"><img src="./assets/honeywell.webp?v=30.0" alt="Honeywell" class="trust-logo-img" width="798" height="152" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.axis.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Axis Communications website (opens in a new tab)"><img src="./assets/axis.webp?v=30.0" alt="Axis" class="trust-logo-img logo-scale-down" width="787" height="296" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.lenels2.com/en/" target="_blank" rel="noopener noreferrer" aria-label="Visit LenelS2 website (opens in a new tab)"><img src="./assets/lenels2.webp?v=30.0" alt="LenelS2" class="trust-logo-img" width="542" height="94" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.hidglobal.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit HID Global website (opens in a new tab)"><img src="./assets/hid.webp?v=30.0" alt="HID" class="trust-logo-img logo-scale-down" width="527" height="221" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.milestonesys.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Milestone Systems website (opens in a new tab)"><img src="./assets/milestone.svg?v=30.0" alt="Milestone" class="trust-logo-img" width="400" height="100" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.genetec.com/" target="_blank" rel="noopener noreferrer" aria-label="Visit Genetec website (opens in a new tab)"><img src="assets/images/responsive/genetec-520.webp?v=30.0" alt="Genetec" class="trust-logo-img" width="520" height="97" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.zkteco.com/en/index.html" target="_blank" rel="noopener noreferrer" aria-label="Visit ZKTeco website (opens in a new tab)"><img src="./assets/zkteco.svg?v=30.0" alt="ZKTeco" class="trust-logo-img logo-scale-down" width="280" height="75" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.dahuasecurity.com/en" target="_blank" rel="noopener noreferrer" aria-label="Visit Dahua Technology website (opens in a new tab)"><img src="./assets/dahua.webp?v=30.0" alt="Dahua" class="trust-logo-img logo-scale-down" width="1258" height="376" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://ajax.systems/" target="_blank" rel="noopener noreferrer" aria-label="Visit Ajax Systems website (opens in a new tab)"><img src="./assets/ajax.webp?v=30.0" alt="AJAX" class="trust-logo-img logo-scale-down" width="1747" height="352" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.alceaglobal.com/en" target="_blank" rel="noopener noreferrer" aria-label="Visit ALCEA website (opens in a new tab)"><img src="assets/images/responsive/alcea-assa-abloy-520.webp?v=30.0" alt="ALCEA, part of ASSA ABLOY" class="trust-logo-img" width="520" height="258" loading="lazy" decoding="async" fetchpriority="low"></a>
           </div>
 
           <!-- SECOND GROUP FOR INFINITE LOOPING -->
           <div class="trust-group" aria-hidden="true">
-            <img src="./assets/honeywell.webp" alt="Honeywell" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="./assets/axis.webp" alt="Axis" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/lenels2.webp" alt="LenelS2" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="./assets/hid.webp" alt="HID" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/milestone.svg" alt="Milestone" class="trust-logo-img" loading="lazy" decoding="async">
-            <img src="assets/images/responsive/genetec-520.webp" alt="Genetec" class="trust-logo-img" loading="lazy" width="520" height="97" decoding="async">
-            <img src="./assets/zkteco.svg" alt="ZKTeco" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/dahua.webp" alt="Dahua" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="./assets/ajax.webp" alt="AJAX" class="trust-logo-img logo-scale-down" loading="lazy" decoding="async">
-            <img src="assets/images/responsive/alcea-assa-abloy-520.webp" alt="ALCEA, part of ASSA ABLOY" class="trust-logo-img" loading="lazy" width="520" height="258" decoding="async">
+            <a class="trust-logo-link" href="https://www.honeywell.com/us/en" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/honeywell.webp?v=30.0" alt="Honeywell" class="trust-logo-img" width="798" height="152" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.axis.com/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/axis.webp?v=30.0" alt="Axis" class="trust-logo-img logo-scale-down" width="787" height="296" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.lenels2.com/en/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/lenels2.webp?v=30.0" alt="LenelS2" class="trust-logo-img" width="542" height="94" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.hidglobal.com/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/hid.webp?v=30.0" alt="HID" class="trust-logo-img logo-scale-down" width="527" height="221" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.milestonesys.com/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/milestone.svg?v=30.0" alt="Milestone" class="trust-logo-img" width="400" height="100" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.genetec.com/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/images/responsive/genetec-520.webp?v=30.0" alt="Genetec" class="trust-logo-img" width="520" height="97" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.zkteco.com/en/index.html" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/zkteco.svg?v=30.0" alt="ZKTeco" class="trust-logo-img logo-scale-down" width="280" height="75" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.dahuasecurity.com/en" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/dahua.webp?v=30.0" alt="Dahua" class="trust-logo-img logo-scale-down" width="1258" height="376" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://ajax.systems/" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="./assets/ajax.webp?v=30.0" alt="AJAX" class="trust-logo-img logo-scale-down" width="1747" height="352" loading="lazy" decoding="async" fetchpriority="low"></a>
+            <a class="trust-logo-link" href="https://www.alceaglobal.com/en" target="_blank" rel="noopener noreferrer" tabindex="-1"><img src="assets/images/responsive/alcea-assa-abloy-520.webp?v=30.0" alt="ALCEA, part of ASSA ABLOY" class="trust-logo-img" width="520" height="258" loading="lazy" decoding="async" fetchpriority="low"></a>
           </div>
         </div>
       </div>
@@ -669,31 +697,95 @@
           <div class="why-us-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           </div>
-          <h3 class="why-us-card-title">Certified Engineers</h3>
-          <p class="why-us-card-text">Our team consists of highly trained, internationally certified security and automation experts.</p>
+          <h3 class="why-us-card-title">Experienced Engineers</h3>
+          <p class="why-us-card-text">Practical engineering experience across security, surveillance, automation, and building systems.</p>
         </div>
         <div class="why-us-card fade-up" style="--stagger: 200ms">
           <div class="why-us-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           </div>
-          <h3 class="why-us-card-title">24/7 Response</h3>
-          <p class="why-us-card-text">Round-the-clock technical support and rapid incident response teams deployed region-wide.</p>
+          <h3 class="why-us-card-title">24/7 Technical Support</h3>
+          <p class="why-us-card-text">Round-the-clock technical support to help maintain dependable system operation.</p>
         </div>
         <div class="why-us-card fade-up" style="--stagger: 300ms">
           <div class="why-us-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           </div>
           <h3 class="why-us-card-title">Pan-African Coverage</h3>
-          <p class="why-us-card-text">Operating seamlessly across 5 African nations with localized expertise and centralized standards.</p>
+          <p class="why-us-card-text">West Africa, Central and East Africa Coverage</p>
         </div>
         <div class="why-us-card fade-up" style="--stagger: 400ms">
           <div class="why-us-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           </div>
           <h3 class="why-us-card-title">Top-Tier OEM Partners</h3>
-          <p class="why-us-card-text">Direct partnerships with the world's leading security hardware and software manufacturers.</p>
+          <p class="why-us-card-text">Direct partnerships with the world’s leading technology, security, and safety hardware and software manufacturers.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Project enquiries are part of the home page. -->
+  <section class="contact-section" id="contact" aria-labelledby="contact-heading">
+    <div class="contact-section-inner">
+      <div class="contact-copy fade-up">
+        <p class="contact-eyebrow">Project enquiries</p>
+        <h2 id="contact-heading">Let’s make your next system work better.</h2>
+        <p class="contact-intro">Tell us about the site, challenge or service you have in mind. Our team will connect you with a practical next step.</p>
+      </div>
+      <div class="enquiry-card contact-form-panel fade-up">
+          <form class="enquiry-form contact-enquiry-form" id="contact-enquiry-form" name="enquiry" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" novalidate>
+            <input type="hidden" name="form-name" value="enquiry">
+            <p class="form-honeypot" aria-hidden="true"><label>Do not fill this field <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+            <div class="enquiry-grid-row">
+              <div class="form-group">
+                <label class="form-label" for="footer-name">NAME</label>
+                <input type="text" id="footer-name" name="name" placeholder="Your name" autocomplete="name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="footer-phone">PHONE</label>
+                <input type="tel" id="footer-phone" name="phone" placeholder="Your phone number" autocomplete="tel" inputmode="tel" required>
+              </div>
+            </div>
+            <div class="enquiry-grid-row">
+              <div class="form-group">
+                <label class="form-label" for="footer-email">EMAIL</label>
+                <input type="email" id="footer-email" name="email" placeholder="Your work email" autocomplete="email" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="footer-company">COMPANY</label>
+                <input type="text" id="footer-company" name="company" placeholder="Company or organisation" autocomplete="organization" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="footer-message">HOW CAN WE HELP?</label>
+              <textarea id="footer-message" name="message" placeholder="A few details about your project or support needs" required></textarea>
+            </div>
+            <button type="submit" class="enquiry-submit-btn">Send enquiry</button>
+            <p class="form-status" id="contact-enquiry-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+      <aside class="contact-channel-list" aria-label="Contact information">
+        <a class="contact-info-card" href="mailto:sales@fosemcontrols.com?subject=Fosem%20Controls%20Enquiry">
+          <span class="contact-info-title">Contact Us</span>
+          <span class="contact-info-rule" aria-hidden="true"></span>
+          <span class="contact-info-detail">sales@fosemcontrols.com</span>
+          <span class="contact-info-note">Project enquiries</span>
+        </a>
+        <a class="contact-info-card" href="mailto:Supportteam@fosemcontrols.com?subject=Fosem%20Controls%20Support%20Enquiry">
+          <span class="contact-info-title">Support</span>
+          <span class="contact-info-rule" aria-hidden="true"></span>
+          <span class="contact-info-detail">Supportteam<wbr>@fosemcontrols.com</span>
+          <span class="contact-info-note">24/7 technical support</span>
+        </a>
+        <div class="contact-info-card contact-info-card--locations">
+          <span class="contact-info-title">Regional Offices</span>
+          <span class="contact-info-rule" aria-hidden="true"></span>
+          <span class="contact-info-detail">Lagos · Accra · Abidjan · Dakar</span>
+          <span class="contact-info-note">Nigeria · Ghana · Côte d’Ivoire · Senegal</span>
+        </div>
+      </aside>
     </div>
   </section>
 
@@ -702,7 +794,7 @@
   <!-- ============================================
        SOLUTIONS DETAIL VIEW (SPA)
        ============================================ -->
-  <main id="solutions-view" class="view-hidden" tabindex="-1" aria-hidden="true" style="opacity: 0; transition: opacity 0.3s ease-in-out;">
+  <main id="solutions-view" class="view-hidden" tabindex="-1" aria-hidden="true">
     <div class="sol-layout-wrapper">
       
       <!-- Permanent Left Sidebar -->
@@ -737,113 +829,35 @@
     </div>
   </main>
 
+
+
   <!-- ============================================
        FOOTER
        ============================================ -->
   <footer class="site-footer">
     <div class="footer-inner">
-      <div class="footer-top">
-        
-        <!-- ZONE 1: BRAND ZONE -->
-        <div class="footer-brand">
-          <div class="footer-logo">
-            <span class="footer-logo-part1">FOSEM</span>
-            <span class="footer-logo-part2">controls</span>
-          </div>
-          <p class="footer-brand-desc">Delivering world-class security, safety and automation solutions across Africa.</p>
-          <div class="footer-stats">
-            <div class="stat-item"><span class="stat-num">24/7</span> Technical Support</div>
-            <div class="stat-item">Over <span class="stat-num">8 years</span> of proven expertise.</div>
-          </div>
+      <div class="footer-main">
+        <div class="footer-identity">
+          <p class="footer-wordmark">Fosem Controls<span aria-hidden="true">.</span></p>
+          <p class="footer-description">Delivering Building Technology, ELV solutions and Renewable Energy Solutions across Africa</p>
         </div>
-
-        <!-- ZONE 3: NAVIGATION ZONE -->
-        <div class="footer-nav-zone">
-          <div class="footer-links">
-            <h4>Company</h4>
-            <ul>
-              <li><a href="#mission-vision">Who We Are</a></li>
-              <li><a href="#why-us">Why Choose Us</a></li>
-              <li><a href="mailto:sales@fosemcontrols.com?subject=Careers%20at%20Fosem%20Controls">Careers</a></li>
-            </ul>
-          </div>
-          <div class="footer-links">
-            <h4>Quick Links</h4>
-            <ul>
-              <li><a href="#hero">Home</a></li>
-              <li><a href="#mission-vision">About Us</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#why-us">Advantages</a></li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- ZONE 4: CONTACT ZONE -->
-        <div class="footer-contact">
-          <h4>Contact</h4>
-          
-
-          <a href="mailto:sales@fosemcontrols.com?subject=Fosem%20Controls%20Enquiry" class="footer-contact-block" aria-label="Email sales@fosemcontrols.com">
-            <div class="contact-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="contact-svg"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-            </div>
-            <div class="contact-details">
-              <span class="contact-label">Email</span>
-              <span class="contact-value">sales@fosemcontrols.com</span>
-            </div>
-          </a>
-
-          <div class="footer-contact-block footer-contact-block--locations">
-            <div class="contact-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="contact-svg"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            </div>
-            <div class="contact-details">
-              <span class="contact-label">Offices</span>
-              <span class="contact-value">Lagos, Nigeria</span>
-              <span class="contact-value">Accra, Ghana</span>
-              <span class="contact-value">Abidjan, Côte D'Ivoire</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- ZONE 5: ENQUIRY ZONE -->
-        <div class="footer-enquiry">
-          <div class="enquiry-card">
-            <h4 class="enquiry-title">ENQUIRY</h4>
-            <form class="enquiry-form" id="footer-enquiry-form" name="enquiry" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" novalidate>
-              <input type="hidden" name="form-name" value="enquiry">
-              <p class="form-honeypot" aria-hidden="true"><label>Do not fill this field <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-              <div class="enquiry-grid-row">
-                <div class="form-group">
-                  <label class="form-label" for="footer-name">NAME</label>
-                  <input type="text" id="footer-name" name="name" placeholder="Name" autocomplete="name" required>
-                </div>
-                <div class="form-group">
-                  <label class="form-label" for="footer-phone">PHONE</label>
-                  <input type="tel" id="footer-phone" name="phone" placeholder="Phone" autocomplete="tel" inputmode="tel" required>
-                </div>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="footer-email">EMAIL</label>
-                <input type="email" id="footer-email" name="email" placeholder="Email" autocomplete="email" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="footer-company">COMPANY</label>
-                <input type="text" id="footer-company" name="company" placeholder="Company" autocomplete="organization" required>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="footer-message">MESSAGE</label>
-                <textarea id="footer-message" name="message" placeholder="Message" required></textarea>
-              </div>
-              <button type="submit" class="enquiry-submit-btn">Submit Enquiry</button>
-              <p class="form-status" id="footer-enquiry-status" role="status" aria-live="polite"></p>
-            </form>
-          </div>
-        </div>
-
+        <nav class="footer-explore" aria-labelledby="footer-explore-heading">
+          <h2 class="footer-heading" id="footer-explore-heading">Company</h2>
+          <ul>
+            <li><a href="#mission-vision">About Fosem <span aria-hidden="true">↗</span></a></li>
+            <li><a href="#why-us">Why Fosem <span aria-hidden="true">↗</span></a></li>
+            <li><a href="#contact">Project enquiry <span aria-hidden="true">↗</span></a></li>
+          </ul>
+        </nav>
+        <section class="footer-partnerships" aria-labelledby="footer-partnerships-heading">
+          <h2 class="footer-heading" id="footer-partnerships-heading">Partnerships</h2>
+          <p>Technology partners, consultants and contractors.</p>
+          <a class="footer-partner-link" href="mailto:sales@fosemcontrols.com?subject=Partnership%20enquiry">Discuss a partnership <span aria-hidden="true">↗</span></a>
+        </section>
       </div>
       <div class="footer-bottom">
         <p>&copy; 2026 Fosem Controls Limited. All rights reserved.</p>
+        <a href="#hero">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </div>
   </footer>

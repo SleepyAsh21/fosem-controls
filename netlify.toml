@@ -5,7 +5,7 @@
 
 [build]
   publish = "."
-  command = ""
+  command = "npm run build:css"
 
 # ============================================
 # ASSET OPTIMIZATION (Netlify Post-Processing)
@@ -43,7 +43,10 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
 
 # ============================================
-# IMMUTABLE ASSET CACHING (Images, Fonts, Icons)
+# VERSIONED ASSETS — CACHE WITHOUT REVALIDATION
+# Every production reference carries a release query key (?v=...). HTML still
+# revalidates on each visit, so a new release points clients to a fresh URL while
+# unchanged assets stay local and do not rebuild the page over the network.
 # ============================================
 [[headers]]
   for = "/assets/images/*"
@@ -71,30 +74,30 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # ============================================
-# LONG-LIVED CACHING FOR CSS & JS (versioned via query strings)
+# CSS & JS — RELEASE-VERSIONED AND IMMUTABLE
 # ============================================
 [[headers]]
   for = "/*.css"
   [headers.values]
-    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
+    Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
   for = "/assets/js/*.js"
   [headers.values]
-    Cache-Control = "public, max-age=2592000, stale-while-revalidate=86400"
+    Cache-Control = "public, max-age=31536000, immutable"
 
 # ============================================
-# HTML — Short Cache with Revalidation
+# HTML — ALWAYS CHECK FOR THE CURRENT RELEASE
 # ============================================
 [[headers]]
   for = "/*.html"
   [headers.values]
-    Cache-Control = "public, max-age=300, stale-while-revalidate=3600"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
   for = "/"
   [headers.values]
-    Cache-Control = "public, max-age=300, stale-while-revalidate=3600"
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 # ============================================
 # REDIRECTS — Vercel → Netlify Migration
@@ -104,14 +107,6 @@
   to = "https://fosem-controls.netlify.app/:splat"
   status = 301
   force = true
-
-# ============================================
-# SPA FALLBACK (for hash-based routing)
-# ============================================
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
 
 # ============================================
 # FILE EXCLUSIONS (don't deploy dev-only files)

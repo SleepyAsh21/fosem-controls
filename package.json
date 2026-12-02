@@ -8,10 +8,13 @@
   },
   "scripts": {
     "start": "bun run index.ts",
-    "generate": "bun run index.ts generate"
+    "generate": "bun run index.ts generate",
+    "build:css": "node tools/build-css.mjs",
+    "check:css": "node tools/build-css.mjs --check"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "css-tree": "3.2.1"
   },
   "peerDependencies": {
     "typescript": "^5"
