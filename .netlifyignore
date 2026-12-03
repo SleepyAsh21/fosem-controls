@@ -8,6 +8,7 @@ tsconfig.json
 project.json
 *.md
 *.txt
+!robots.txt
 .DS_Store
 .git
 .github
