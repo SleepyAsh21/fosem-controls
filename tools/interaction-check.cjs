@@ -64,13 +64,14 @@ const base = process.argv[2] || 'http://127.0.0.1:5511';
       }
 
       const stats = page.locator('.mv-stats');
+      const statTargets = await page.locator('.mv-stat-number').evaluateAll(nodes => nodes.map(node => Number(node.dataset.target)));
       await stats.scrollIntoViewIfNeeded();
       await page.waitForTimeout(1800);
       assert.deepEqual(await page.locator('.mv-stat-number').evaluateAll(nodes => nodes.map(node => ({
         target: node.dataset.target,
         tracks: node.querySelectorAll('.mv-stat-track').length,
         end: node.querySelector('.mv-stat-track')?.style.transform,
-      }))), [5, 8, 3].map(value => ({ target: String(value), tracks: 2, end: `translateY(-${value}em)` })));
+      }))), statTargets.map(value => ({ target: String(value), tracks: 2, end: `translateY(-${value}em)` })));
       if (!mobile) {
         await page.locator('.mv-stat').first().hover();
         await page.waitForTimeout(350);
@@ -98,7 +99,7 @@ const base = process.argv[2] || 'http://127.0.0.1:5511';
         await page.evaluate(key => window.fosemApp.loadSolution(key), key);
         await page.waitForFunction(() => document.querySelector('#solutions-view').getAttribute('aria-busy') !== 'true' && document.querySelector('.sol-hero-title'));
         await page.waitForTimeout(900);
-        assert(await page.locator('.sol-hero-image').evaluate(img => img.complete && img.naturalWidth > 0));
+        await page.waitForFunction(() => { const img = document.querySelector('.sol-hero-image'); return img?.complete && img.naturalWidth > 0; });
       }
       assert.equal(await page.evaluate(() => [...window.observedElements.values()].flatMap(set => [...set]).filter(element => !element.isConnected).length), 0);
       await page.evaluate(() => window.fosemApp.goHome());

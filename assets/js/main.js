@@ -773,6 +773,77 @@ const serviceCardLift = (() => {
   return Object.freeze({ show, hide });
 })();
 
+// Generated delivery metadata: preserve image geometry before the download completes.
+const solutionImages = {
+  "assets/images/automation-system-2026.jpg": {
+    "src": "assets/images/responsive/automation-system-2026-solution.webp",
+    "width": 938,
+    "height": 1280
+  },
+  "assets/images/engineering_airport.webp": {
+    "src": "assets/images/engineering_airport.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  "assets/images/engineering_datacenter.webp": {
+    "src": "assets/images/engineering_datacenter.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  "assets/images/integrated_security_ecosystem.webp": {
+    "src": "assets/images/integrated_security_ecosystem.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  "assets/images/it-structural-cabling-2026.jpg": {
+    "src": "assets/images/responsive/it-structural-cabling-2026-solution.webp",
+    "width": 1024,
+    "height": 576
+  },
+  "assets/images/renewable-energy-2026.jpg": {
+    "src": "assets/images/responsive/renewable-energy-2026-solution.webp",
+    "width": 1200,
+    "height": 1200
+  },
+  "assets/images/security-integrated-solutions-2026.jpg": {
+    "src": "assets/images/security-integrated-solutions-2026.jpg",
+    "width": 1080,
+    "height": 720
+  },
+  "assets/images/slide5-renewable-energy.webp": {
+    "src": "assets/images/slide5-renewable-energy.webp",
+    "width": 1440,
+    "height": 736
+  },
+  "assets/images/solutions/access-control.webp": {
+    "src": "assets/images/solutions/access-control.webp",
+    "width": 1048,
+    "height": 686
+  },
+  "assets/images/solutions/alarm-systems.webp": {
+    "src": "assets/images/solutions/alarm-systems.webp",
+    "width": 756,
+    "height": 1080
+  },
+  "assets/images/solutions/automation-system.webp": {
+    "src": "assets/images/solutions/automation-system.webp",
+    "width": 854,
+    "height": 1280
+  },
+  "assets/images/solutions/cctv-surveillance.webp": {
+    "src": "assets/images/solutions/cctv-surveillance.webp",
+    "width": 724,
+    "height": 483
+  },
+  "assets/images/solutions/fire-detection-safety.webp": {
+    "src": "assets/images/solutions/fire-detection-safety.webp",
+    "width": 1080,
+    "height": 720
+  }
+};
+const solutionImage = data => solutionImages[data.heroImage];
+const solutionImageUrl = data => versionLocalAsset(solutionImage(data)?.src || data.heroImage);
+
 let solutionLoadRequestId = 0;
 const solutionHeroCache = new Map();
 
@@ -872,7 +943,7 @@ const swapPrimaryView = (update, { solution = false } = {}) => {
 
 Object.assign(window.fosemApp, {
   warmSolution: function(key) {
-    if (solutionsData[key]) preloadSolutionHero(versionLocalAsset(solutionsData[key].heroImage));
+    if (solutionsData[key]) preloadSolutionHero(solutionImageUrl(solutionsData[key]));
   },
   scrollDocumentToTop: function() {
     // Solution pages share this document with the home page and footer. Reset
@@ -897,7 +968,7 @@ Object.assign(window.fosemApp, {
           </div>
           <div class="sol-hero-image-wrapper scale-in" style="--stagger: 200ms">
             <div class="sol-hero-image-viewport">
-              <img src="${versionLocalAsset(data.heroImage)}" alt="${data.title}" class="sol-hero-image" loading="eager" fetchpriority="high" decoding="async">
+              <img src="${solutionImageUrl(data)}" alt="${data.title}" class="sol-hero-image" loading="eager" fetchpriority="high" decoding="async">
             </div>
           </div>
         </section>
@@ -948,7 +1019,8 @@ Object.assign(window.fosemApp, {
       };
       const fitHeroFrameToImage = () => fitHeroFrame(heroImage?.naturalWidth, heroImage?.naturalHeight);
 
-      if (preloadedImage?.ready) fitHeroFrame(preloadedImage.width, preloadedImage.height);
+      const dimensions = solutionImage(data) || preloadedImage;
+      if (dimensions?.width) fitHeroFrame(dimensions.width, dimensions.height);
       else if (heroImage?.complete) fitHeroFrameToImage();
       else heroImage?.addEventListener('load', fitHeroFrameToImage, { once: true });
 
@@ -1015,7 +1087,10 @@ Object.assign(window.fosemApp, {
     }
 
     solView.setAttribute('aria-busy', 'true');
-    const preloadedImage = await preloadSolutionHero(versionLocalAsset(data.heroImage));
+    // Start the image request, but show the page without waiting on the network.
+    // Reserved image geometry keeps the transition stable on slow connections.
+    preloadSolutionHero(solutionImageUrl(data));
+    const preloadedImage = solutionImage(data);
     if (requestId !== solutionLoadRequestId) return;
     solView.removeAttribute('aria-busy');
 
